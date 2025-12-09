@@ -49,9 +49,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material3.MaterialTheme
 import com.example.facenavi.domain.model.ComboAction
 import com.example.facenavi.ui.components.GlassCard
-import com.example.facenavi.ui.theme.TechTheme
+import com.example.facenavi.ui.theme.IOSColors
 
 /**
  * 組合動作列表畫面
@@ -74,7 +75,7 @@ fun ComboActionListScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddNew,
-                containerColor = TechTheme.AccentBlue,
+                containerColor = IOSColors.Blue,
                 contentColor = Color.White
             ) {
                 Icon(
@@ -83,7 +84,7 @@ fun ComboActionListScreen(
                 )
             }
         },
-        containerColor = TechTheme.Background
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         if (comboActions.isEmpty()) {
             // 空狀態
@@ -122,11 +123,11 @@ fun ComboActionListScreen(
         val comboAction = comboActions.find { it.id == id }
         AlertDialog(
             onDismissRequest = { deleteConfirmId = null },
-            title = { Text("確認刪除", color = TechTheme.TextPrimary) },
+            title = { Text("確認刪除", color = MaterialTheme.colorScheme.onSurface) },
             text = {
                 Text(
                     "確定要刪除「${comboAction?.name}」嗎？此操作無法復原。",
-                    color = TechTheme.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             },
             confirmButton = {
@@ -136,15 +137,15 @@ fun ComboActionListScreen(
                         deleteConfirmId = null
                     }
                 ) {
-                    Text("刪除", color = TechTheme.AccentRed)
+                    Text("刪除", color = IOSColors.Red)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { deleteConfirmId = null }) {
-                    Text("取消", color = TechTheme.TextSecondary)
+                    Text("取消", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            containerColor = TechTheme.SurfaceCard
+            containerColor = MaterialTheme.colorScheme.surface
         )
     }
 }
@@ -152,7 +153,7 @@ fun ComboActionListScreen(
 @Composable
 private fun ListTopBar(onBack: () -> Unit) {
     Surface(
-        color = TechTheme.SurfaceCard,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -165,12 +166,12 @@ private fun ListTopBar(onBack: () -> Unit) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "返回",
-                    tint = TechTheme.TextPrimary
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
             Text(
                 text = "組合動作",
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -193,26 +194,26 @@ private fun EmptyState(
             modifier = Modifier
                 .size(80.dp)
                 .clip(CircleShape)
-                .background(TechTheme.AccentBlue.copy(alpha = 0.2f))
+                .background(IOSColors.Blue.copy(alpha = 0.2f))
         ) {
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = null,
-                tint = TechTheme.AccentBlue,
+                tint = IOSColors.Blue,
                 modifier = Modifier.size(40.dp)
             )
         }
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = "尚無組合動作",
-            color = TechTheme.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 20.sp,
             fontWeight = FontWeight.Medium
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = "組合動作可以讓一個手勢觸發多個操作\n例如：移動到指定位置 + 點擊",
-            color = TechTheme.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 14.sp,
             lineHeight = 20.sp
         )
@@ -220,7 +221,7 @@ private fun EmptyState(
         Button(
             onClick = onAddNew,
             colors = ButtonDefaults.buttonColors(
-                containerColor = TechTheme.AccentBlue
+                containerColor = IOSColors.Blue
             ),
             shape = RoundedCornerShape(12.dp)
         ) {
@@ -255,8 +256,8 @@ private fun ComboActionCard(
                         .size(8.dp)
                         .clip(CircleShape)
                         .background(
-                            if (comboAction.enabled) TechTheme.AccentGreen
-                            else TechTheme.TextSecondary
+                            if (comboAction.enabled) IOSColors.Green
+                            else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                 )
                 Spacer(modifier = Modifier.width(12.dp))
@@ -265,7 +266,7 @@ private fun ComboActionCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = comboAction.name,
-                        color = TechTheme.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -274,7 +275,7 @@ private fun ComboActionCard(
                     if (comboAction.description.isNotBlank()) {
                         Text(
                             text = comboAction.description,
-                            color = TechTheme.TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -288,9 +289,9 @@ private fun ComboActionCard(
                     onCheckedChange = { onToggle() },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
-                        checkedTrackColor = TechTheme.AccentGreen,
-                        uncheckedThumbColor = TechTheme.TextSecondary,
-                        uncheckedTrackColor = TechTheme.CardBackground
+                        checkedTrackColor = IOSColors.Green,
+                        uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
                     )
                 )
             }
@@ -304,12 +305,12 @@ private fun ComboActionCard(
             ) {
                 // 觸發手勢
                 Surface(
-                    color = TechTheme.AccentBlue.copy(alpha = 0.2f),
+                    color = IOSColors.Blue.copy(alpha = 0.2f),
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
                         text = comboAction.gesture.displayName,
-                        color = TechTheme.AccentBlue,
+                        color = IOSColors.Blue,
                         fontSize = 12.sp,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
@@ -320,7 +321,7 @@ private fun ComboActionCard(
                 // 步驟數量
                 Text(
                     text = "${comboAction.steps.size} 個步驟",
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
 
@@ -334,7 +335,7 @@ private fun ComboActionCard(
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = "編輯",
-                        tint = TechTheme.TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -345,7 +346,7 @@ private fun ComboActionCard(
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = "刪除",
-                        tint = TechTheme.AccentRed,
+                        tint = IOSColors.Red,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -356,7 +357,7 @@ private fun ComboActionCard(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = comboAction.getStepsDescription(),
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 11.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,

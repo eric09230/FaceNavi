@@ -23,16 +23,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.facenavi.core.cursor.ResponseCurve
 import com.example.facenavi.domain.model.ResponseCurveConfig
-import com.example.facenavi.ui.theme.TechTheme
+import com.example.facenavi.ui.theme.IOSColors
+import com.example.facenavi.ui.theme.FaceNaviTheme
 
 /**
  * 響應曲線設定區塊
- *
- * 提供:
- * - 預設模式選擇 (平衡/精準/快速/線性/自訂)
- * - 進階參數滑桿 (精準區閾值/靈敏度、快速區最大靈敏度)
- * - 曲線類型選擇
- * - 即時曲線預覽
  */
 @Composable
 fun ResponseCurveSettingsSection(
@@ -72,30 +67,24 @@ fun ResponseCurveSettingsSection(
         )
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(TechTheme.CardBackground)
-            .padding(16.dp)
-    ) {
+    Column(modifier = modifier.padding(16.dp)) {
         // 標題與開關
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "響應曲線",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.White
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
                     text = "FPS 遊戲風格的三層控制",
-                    fontSize = 12.sp,
-                    color = TechTheme.TextSecondary
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Switch(
@@ -103,9 +92,9 @@ fun ResponseCurveSettingsSection(
                 onCheckedChange = onEnabledChange,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White,
-                    checkedTrackColor = TechTheme.AccentGreen,
-                    uncheckedThumbColor = Color.Gray,
-                    uncheckedTrackColor = Color.DarkGray
+                    checkedTrackColor = IOSColors.Green,
+                    uncheckedThumbColor = Color.White,
+                    uncheckedTrackColor = Color.LightGray
                 )
             )
         }
@@ -117,7 +106,7 @@ fun ResponseCurveSettingsSection(
             Text(
                 text = "預設模式",
                 fontSize = 14.sp,
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             Row(
@@ -168,7 +157,7 @@ fun ResponseCurveSettingsSection(
             Text(
                 text = "曲線預覽",
                 fontSize = 14.sp,
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             ResponseCurvePreview(
@@ -188,14 +177,14 @@ fun ResponseCurveSettingsSection(
             ) {
                 Column {
                     Spacer(modifier = Modifier.height(16.dp))
-                    Divider(color = Color.DarkGray, thickness = 1.dp)
+                    HorizontalDivider(color = FaceNaviTheme.extendedColors.divider, thickness = 0.5.dp)
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
                         text = "進階設定",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
 
@@ -259,7 +248,7 @@ fun ResponseCurveSettingsSection(
                     Text(
                         text = "曲線類型",
                         fontSize = 14.sp,
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                     Row(
@@ -290,7 +279,7 @@ fun ResponseCurveSettingsSection(
                 ) {
                     Text(
                         text = if (showAdvanced) "隱藏進階設定" else "顯示進階設定",
-                        color = TechTheme.AccentBlue,
+                        color = IOSColors.Blue,
                         fontSize = 14.sp
                     )
                 }
@@ -309,7 +298,7 @@ private fun PresetChip(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(if (selected) TechTheme.AccentBlue else Color(0xFF2C2C2E))
+            .background(if (selected) IOSColors.Blue else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp),
         contentAlignment = Alignment.Center
@@ -318,7 +307,7 @@ private fun PresetChip(
             text = text,
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = Color.White
+            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -333,10 +322,10 @@ private fun CurveTypeChip(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(6.dp))
-            .background(if (selected) TechTheme.AccentGreen.copy(alpha = 0.2f) else Color(0xFF2C2C2E))
+            .background(if (selected) IOSColors.Green.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant)
             .border(
                 width = 1.dp,
-                color = if (selected) TechTheme.AccentGreen else Color.Transparent,
+                color = if (selected) IOSColors.Green else Color.Transparent,
                 shape = RoundedCornerShape(6.dp)
             )
             .clickable(onClick = onClick)
@@ -347,7 +336,7 @@ private fun CurveTypeChip(
             text = text,
             fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.Medium else FontWeight.Normal,
-            color = if (selected) TechTheme.AccentGreen else TechTheme.TextSecondary
+            color = if (selected) IOSColors.Green else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -369,13 +358,13 @@ private fun SettingSlider(
             Text(
                 text = label,
                 fontSize = 14.sp,
-                color = TechTheme.TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = valueFormatter(value),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
-                color = TechTheme.AccentBlue
+                color = IOSColors.Blue
             )
         }
         Slider(
@@ -383,9 +372,9 @@ private fun SettingSlider(
             onValueChange = onValueChange,
             valueRange = valueRange,
             colors = SliderDefaults.colors(
-                thumbColor = TechTheme.AccentBlue,
-                activeTrackColor = TechTheme.AccentBlue,
-                inactiveTrackColor = Color.DarkGray
+                thumbColor = IOSColors.Blue,
+                activeTrackColor = IOSColors.Blue,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
         )
     }
@@ -403,11 +392,12 @@ fun ResponseCurvePreview(
 ) {
     val curvePoints = remember(curve) { curve.getCurvePoints(100) }
     val maxOutput = curve.getConfig().fastMaxSensitivity
+    val backgroundColor = MaterialTheme.colorScheme.surfaceVariant
 
     Canvas(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF1A1A1C))
+            .background(backgroundColor)
             .padding(8.dp)
     ) {
         val width = size.width
@@ -459,7 +449,7 @@ fun ResponseCurvePreview(
 
         drawPath(
             path = path,
-            color = TechTheme.AccentGreen,
+            color = IOSColors.Green,
             style = Stroke(width = 3f)
         )
 

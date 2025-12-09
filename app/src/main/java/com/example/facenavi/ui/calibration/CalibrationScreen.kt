@@ -33,7 +33,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.facenavi.domain.model.CalibrationMode
 import com.example.facenavi.domain.model.CalibrationPoint
 import com.example.facenavi.domain.model.CalibrationQuality
-import com.example.facenavi.ui.theme.TechTheme
+import androidx.compose.material3.MaterialTheme
+import com.example.facenavi.ui.theme.IOSColors
 
 @Composable
 fun CalibrationScreen(
@@ -55,7 +56,7 @@ fun CalibrationScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(TechTheme.Background)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // Show different content based on state
         when {
@@ -132,7 +133,7 @@ private fun AutoCalibrationContent(
         // Header
         Text(
             text = "自動校準",
-            color = TechTheme.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold
         )
@@ -172,7 +173,7 @@ private fun AutoCalibrationContent(
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TechTheme.AccentRed
+                    containerColor = IOSColors.Red
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -188,7 +189,7 @@ private fun AutoCalibrationContent(
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TechTheme.AccentBlue,
+                    containerColor = IOSColors.Blue,
                     disabledContainerColor = Color.Gray.copy(alpha = 0.3f)
                 ),
                 shape = RoundedCornerShape(16.dp)
@@ -205,7 +206,7 @@ private fun AutoCalibrationContent(
 
         if (!isAutoCalibrating) {
             TextButton(onClick = onSkip) {
-                Text("跳過校準", color = TechTheme.TextSecondary)
+                Text("跳過校準", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 
@@ -221,7 +222,7 @@ private fun AutoCalibrationCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = TechTheme.SurfaceCard
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -240,13 +241,13 @@ private fun AutoCalibrationCard(
                     CircularProgressIndicator(
                         progress = { progress },
                         modifier = Modifier.size(120.dp),
-                        color = TechTheme.AccentGreen,
+                        color = IOSColors.Green,
                         trackColor = Color.Gray.copy(alpha = 0.3f),
                         strokeWidth = 8.dp
                     )
                     Text(
                         text = "${(progress * 100).toInt()}%",
-                        color = TechTheme.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -256,14 +257,14 @@ private fun AutoCalibrationCard(
 
                 Text(
                     text = "自然地移動頭部",
-                    color = TechTheme.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Medium
                 )
 
                 Text(
                     text = "緩慢環顧螢幕",
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     modifier = Modifier.padding(top = 4.dp)
                 )
@@ -272,7 +273,7 @@ private fun AutoCalibrationCard(
 
                 Text(
                     text = "剩餘 ${((1 - progress) * 20).toInt()} 秒",
-                    color = TechTheme.AccentBlue,
+                    color = IOSColors.Blue,
                     fontSize = 14.sp
                 )
             } else {
@@ -280,7 +281,7 @@ private fun AutoCalibrationCard(
                 Icon(
                     imageVector = Icons.Default.Face,
                     contentDescription = null,
-                    tint = TechTheme.AccentBlue,
+                    tint = IOSColors.Blue,
                     modifier = Modifier.size(64.dp)
                 )
 
@@ -288,7 +289,7 @@ private fun AutoCalibrationCard(
 
                 Text(
                     text = "自動校準",
-                    color = TechTheme.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -297,7 +298,7 @@ private fun AutoCalibrationCard(
 
                 Text(
                     text = "自然地移動頭部 20 秒。\n系統將自動偵測您的移動範圍。",
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                     lineHeight = 20.sp
@@ -326,7 +327,7 @@ private fun QualityResultScreen(
 
         Text(
             text = "校準完成",
-            color = TechTheme.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
             fontSize = 28.sp,
             fontWeight = FontWeight.Bold
         )
@@ -346,7 +347,7 @@ private fun QualityResultScreen(
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TechTheme.AccentGreen
+                    containerColor = IOSColors.Green
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -364,7 +365,7 @@ private fun QualityResultScreen(
                 .fillMaxWidth()
                 .height(56.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (quality.isAcceptable) TechTheme.SurfaceCard else TechTheme.AccentBlue
+                containerColor = if (quality.isAcceptable) MaterialTheme.colorScheme.surface else IOSColors.Blue
             ),
             shape = RoundedCornerShape(16.dp)
         ) {
@@ -374,14 +375,14 @@ private fun QualityResultScreen(
                 "重試",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (quality.isAcceptable) TechTheme.AccentBlue else Color.White
+                color = if (quality.isAcceptable) IOSColors.Blue else Color.White
             )
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         TextButton(onClick = onSkip) {
-            Text("使用預設設定跳過", color = TechTheme.TextSecondary)
+            Text("使用預設設定跳過", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -393,7 +394,7 @@ private fun QualityScoreCard(quality: CalibrationQuality) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = TechTheme.SurfaceCard
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -406,7 +407,7 @@ private fun QualityScoreCard(quality: CalibrationQuality) {
             // Overall score with stars
             Text(
                 text = "品質分數",
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp
             )
 
@@ -415,9 +416,9 @@ private fun QualityScoreCard(quality: CalibrationQuality) {
             Text(
                 text = "${(quality.overallScore * 100).toInt()}%",
                 color = when {
-                    quality.overallScore >= 0.7f -> TechTheme.AccentGreen
-                    quality.overallScore >= 0.5f -> TechTheme.AccentBlue
-                    else -> TechTheme.AccentRed
+                    quality.overallScore >= 0.7f -> IOSColors.Green
+                    quality.overallScore >= 0.5f -> IOSColors.Blue
+                    else -> IOSColors.Red
                 },
                 fontSize = 48.sp,
                 fontWeight = FontWeight.Bold
@@ -444,7 +445,7 @@ private fun QualityScoreCard(quality: CalibrationQuality) {
             QualityScoreBar(
                 label = "穩定性",
                 score = quality.stabilityScore,
-                color = TechTheme.AccentBlue
+                color = IOSColors.Blue
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -452,7 +453,7 @@ private fun QualityScoreCard(quality: CalibrationQuality) {
             QualityScoreBar(
                 label = "範圍",
                 score = quality.rangeScore,
-                color = TechTheme.AccentGreen
+                color = IOSColors.Green
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -460,7 +461,7 @@ private fun QualityScoreCard(quality: CalibrationQuality) {
             // Recommendation
             Text(
                 text = quality.recommendation,
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
                 textAlign = TextAlign.Center
@@ -482,12 +483,12 @@ private fun QualityScoreBar(
         ) {
             Text(
                 text = label,
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp
             )
             Text(
                 text = "${(score * 100).toInt()}%",
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 14.sp
             )
         }
@@ -533,7 +534,7 @@ private fun CalibrationModeTabs(
                         CalibrationMode.AUTO -> "自動"
                         CalibrationMode.MANUAL -> "手動"
                     },
-                    color = if (isSelected) TechTheme.AccentBlue else TechTheme.TextSecondary,
+                    color = if (isSelected) IOSColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 16.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                 )
@@ -542,7 +543,7 @@ private fun CalibrationModeTabs(
             if (mode != CalibrationMode.entries.last()) {
                 Text(
                     text = "|",
-                    color = TechTheme.TextSecondary.copy(alpha = 0.5f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     modifier = Modifier.align(Alignment.CenterVertically)
                 )
             }
@@ -584,7 +585,7 @@ private fun ManualCalibrationContent(
             // Header
             Text(
                 text = "手動校準",
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -677,8 +678,8 @@ private fun CalibrationTarget(
     )
 
     val targetColor = when {
-        isRecording -> TechTheme.AccentGreen
-        else -> TechTheme.AccentBlue
+        isRecording -> IOSColors.Green
+        else -> IOSColors.Blue
     }
 
     Box(
@@ -710,7 +711,7 @@ private fun CalibrationTarget(
             // Progress arc (when recording)
             if (isRecording && progress > 0) {
                 drawArc(
-                    color = TechTheme.AccentGreen,
+                    color = IOSColors.Green,
                     startAngle = -90f,
                     sweepAngle = 360f * progress,
                     useCenter = false,
@@ -761,8 +762,8 @@ private fun CalibrationProgress(
                     .clip(CircleShape)
                     .background(
                         when {
-                            isCompleted -> TechTheme.AccentGreen
-                            isCurrent -> TechTheme.AccentBlue
+                            isCompleted -> IOSColors.Green
+                            isCurrent -> IOSColors.Blue
                             else -> Color.Gray.copy(alpha = 0.3f)
                         }
                     )
@@ -776,7 +777,7 @@ private fun CalibrationProgress(
                         .height(2.dp)
                         .align(Alignment.CenterVertically)
                         .background(
-                            if (isCompleted) TechTheme.AccentGreen.copy(alpha = 0.5f)
+                            if (isCompleted) IOSColors.Green.copy(alpha = 0.5f)
                             else Color.Gray.copy(alpha = 0.2f)
                         )
                 )
@@ -793,7 +794,7 @@ private fun FaceDetectionStatus(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = TechTheme.SurfaceCard
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -809,15 +810,15 @@ private fun FaceDetectionStatus(
                     .size(48.dp)
                     .clip(CircleShape)
                     .background(
-                        if (isDetected) TechTheme.AccentGreen.copy(alpha = 0.2f)
-                        else TechTheme.AccentRed.copy(alpha = 0.2f)
+                        if (isDetected) IOSColors.Green.copy(alpha = 0.2f)
+                        else IOSColors.Red.copy(alpha = 0.2f)
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.Face,
                     contentDescription = null,
-                    tint = if (isDetected) TechTheme.AccentGreen else TechTheme.AccentRed,
+                    tint = if (isDetected) IOSColors.Green else IOSColors.Red,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -827,7 +828,7 @@ private fun FaceDetectionStatus(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (isDetected) "已偵測到臉部" else "未偵測到臉部",
-                    color = TechTheme.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -835,13 +836,13 @@ private fun FaceDetectionStatus(
                 if (isDetected && headPose != null) {
                     Text(
                         text = "Yaw: %.2f  Pitch: %.2f".format(headPose.yaw, headPose.pitch),
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 } else {
                     Text(
                         text = "請將臉部對準鏡頭",
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
@@ -853,7 +854,7 @@ private fun FaceDetectionStatus(
                     .size(12.dp)
                     .clip(CircleShape)
                     .background(
-                        if (isDetected) TechTheme.AccentGreen else TechTheme.AccentRed
+                        if (isDetected) IOSColors.Green else IOSColors.Red
                     )
             )
         }
@@ -869,7 +870,7 @@ private fun InstructionCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = TechTheme.SurfaceCard
+            containerColor = MaterialTheme.colorScheme.surface
         ),
         shape = RoundedCornerShape(16.dp)
     ) {
@@ -881,7 +882,7 @@ private fun InstructionCard(
         ) {
             Text(
                 text = "步驟 ${CalibrationPoint.entries.indexOf(point) + 1} / ${CalibrationPoint.entries.size}",
-                color = TechTheme.AccentBlue,
+                color = IOSColors.Blue,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -890,7 +891,7 @@ private fun InstructionCard(
 
             Text(
                 text = point.displayName,
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -903,7 +904,7 @@ private fun InstructionCard(
                 } else {
                     point.instruction
                 },
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 16.sp,
                 textAlign = TextAlign.Center
             )
@@ -917,7 +918,7 @@ private fun InstructionCard(
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(RoundedCornerShape(4.dp)),
-                    color = TechTheme.AccentGreen,
+                    color = IOSColors.Green,
                     trackColor = Color.Gray.copy(alpha = 0.3f),
                 )
             }
@@ -949,7 +950,7 @@ private fun CalibrationActions(
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TechTheme.AccentRed
+                    containerColor = IOSColors.Red
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -965,7 +966,7 @@ private fun CalibrationActions(
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TechTheme.AccentGreen
+                    containerColor = IOSColors.Green
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
@@ -980,7 +981,7 @@ private fun CalibrationActions(
             TextButton(onClick = onStartRecording) {
                 Text(
                     "重新記錄此點",
-                    color = TechTheme.AccentBlue,
+                    color = IOSColors.Blue,
                     fontSize = 14.sp
                 )
             }
@@ -993,7 +994,7 @@ private fun CalibrationActions(
                     .fillMaxWidth()
                     .height(56.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TechTheme.AccentBlue,
+                    containerColor = IOSColors.Blue,
                     disabledContainerColor = Color.Gray.copy(alpha = 0.3f)
                 ),
                 shape = RoundedCornerShape(16.dp)
@@ -1015,7 +1016,7 @@ private fun CalibrationActions(
         ) {
             if (!isFirstPoint && !isRecording) {
                 TextButton(onClick = onPreviousPoint) {
-                    Text("返回", color = TechTheme.TextSecondary)
+                    Text("返回", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 Spacer(modifier = Modifier.width(1.dp))
@@ -1023,7 +1024,7 @@ private fun CalibrationActions(
 
             if (!isRecording) {
                 TextButton(onClick = onSkip) {
-                    Text("跳過校準", color = TechTheme.TextSecondary)
+                    Text("跳過校準", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

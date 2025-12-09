@@ -25,7 +25,7 @@ import com.example.facenavi.domain.model.FaceGesture
 import com.example.facenavi.domain.model.GestureMapping
 import com.example.facenavi.domain.model.SystemAction
 import com.example.facenavi.ui.components.GlassCard
-import com.example.facenavi.ui.theme.TechTheme
+import com.example.facenavi.ui.theme.IOSColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,13 +54,13 @@ fun GestureMappingScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "返回",
-                        tint = TechTheme.TextPrimary
+                        tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "手勢映射",
-                    color = TechTheme.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 34.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.5).sp
@@ -72,7 +72,7 @@ fun GestureMappingScreen(
             // 說明文字
             Text(
                 text = "設定臉部表情與系統操作的對應關係",
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp
             )
 
@@ -106,7 +106,7 @@ fun GestureMappingScreen(
                 .align(Alignment.BottomEnd)
                 .padding(24.dp)
                 .navigationBarsPadding(),
-            containerColor = TechTheme.AccentBlue
+            containerColor = IOSColors.Blue
         ) {
             Icon(
                 imageVector = Icons.Default.Add,
@@ -123,7 +123,7 @@ fun GestureMappingScreen(
                 .padding(24.dp)
                 .navigationBarsPadding()
         ) {
-            Text("重置為預設", color = TechTheme.AccentRed)
+            Text("重置為預設", color = IOSColors.Red)
         }
     }
 
@@ -185,7 +185,7 @@ private fun MappingItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = mapping.gesture.displayName,
-                    color = TechTheme.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -207,7 +207,7 @@ private fun MappingItem(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = mapping.action.displayName,
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp
                     )
                 }
@@ -218,7 +218,7 @@ private fun MappingItem(
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "刪除",
-                    tint = TechTheme.TextSecondary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -228,7 +228,7 @@ private fun MappingItem(
                 onCheckedChange = { onToggle() },
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White,
-                    checkedTrackColor = TechTheme.AccentGreen,
+                    checkedTrackColor = IOSColors.Green,
                     uncheckedThumbColor = Color.White,
                     uncheckedTrackColor = Color.Gray
                 )
@@ -271,7 +271,7 @@ private fun MappingDialog(
         title = {
             Text(
                 text = title,
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             )
         },
@@ -284,7 +284,7 @@ private fun MappingDialog(
                 Column {
                     Text(
                         text = "手勢",
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -301,9 +301,9 @@ private fun MappingDialog(
                                 .fillMaxWidth()
                                 .menuAnchor(),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = TechTheme.TextPrimary,
-                                unfocusedTextColor = TechTheme.TextPrimary,
-                                focusedBorderColor = TechTheme.AccentBlue,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                focusedBorderColor = IOSColors.Blue,
                                 unfocusedBorderColor = Color.Gray
                             )
                         )
@@ -321,7 +321,7 @@ private fun MappingDialog(
                                                 Text(
                                                     text = gesture.description,
                                                     fontSize = 12.sp,
-                                                    color = TechTheme.TextSecondary
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                                 )
                                             }
                                         },
@@ -339,7 +339,7 @@ private fun MappingDialog(
                 Column {
                     Text(
                         text = "動作",
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -364,9 +364,9 @@ private fun MappingDialog(
                                 .fillMaxWidth()
                                 .menuAnchor(),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedTextColor = TechTheme.TextPrimary,
-                                unfocusedTextColor = TechTheme.TextPrimary,
-                                focusedBorderColor = TechTheme.AccentBlue,
+                                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                                focusedBorderColor = IOSColors.Blue,
                                 unfocusedBorderColor = Color.Gray
                             )
                         )
@@ -404,7 +404,7 @@ private fun MappingDialog(
                                                         Text(
                                                             text = action.description,
                                                             fontSize = 12.sp,
-                                                            color = TechTheme.TextSecondary
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                                         )
                                                     }
                                                 },
@@ -430,7 +430,7 @@ private fun MappingDialog(
                 // 顯示已選擇的 App 資訊
                 if (selectedAction == SystemAction.LAUNCH_APP && selectedActionParameter != null) {
                     Surface(
-                        color = TechTheme.AccentBlue.copy(alpha = 0.1f),
+                        color = IOSColors.Blue.copy(alpha = 0.1f),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -441,17 +441,17 @@ private fun MappingDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = "已選擇的 App",
-                                    color = TechTheme.TextSecondary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 12.sp
                                 )
                                 Text(
                                     text = selectedActionParameter ?: "",
-                                    color = TechTheme.TextPrimary,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontSize = 14.sp
                                 )
                             }
                             TextButton(onClick = { showAppSelector = true }) {
-                                Text("更換", color = TechTheme.AccentBlue)
+                                Text("更換", color = IOSColors.Blue)
                             }
                         }
                     }
@@ -463,29 +463,29 @@ private fun MappingDialog(
                 onClick = { onConfirm(selectedGesture, selectedAction, selectedActionParameter) },
                 enabled = selectedAction != SystemAction.LAUNCH_APP || selectedActionParameter != null
             ) {
-                Text("確認", color = TechTheme.AccentBlue)
+                Text("確認", color = IOSColors.Blue)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("取消", color = TechTheme.TextSecondary)
+                Text("取消", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
-        containerColor = TechTheme.CardBackground
+        containerColor = MaterialTheme.colorScheme.surface
     )
 }
 
 @Composable
 private fun getCategoryColor(category: ActionCategory): Color {
     return when (category) {
-        ActionCategory.BASIC -> TechTheme.AccentBlue
-        ActionCategory.SCROLL -> TechTheme.AccentGreen
-        ActionCategory.NAVIGATION -> TechTheme.AccentYellow
+        ActionCategory.BASIC -> IOSColors.Blue
+        ActionCategory.SCROLL -> IOSColors.Green
+        ActionCategory.NAVIGATION -> IOSColors.Yellow
         ActionCategory.MEDIA -> Color(0xFFE91E63)
         ActionCategory.SYSTEM -> Color(0xFFFF9800) // Orange
-        ActionCategory.CURSOR -> TechTheme.AccentCyan
+        ActionCategory.CURSOR -> IOSColors.Cyan
         ActionCategory.MODE -> Color(0xFF9C27B0) // Purple
         ActionCategory.APP -> Color(0xFF00BCD4) // Cyan
-        ActionCategory.NONE -> TechTheme.TextSecondary
+        ActionCategory.NONE -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 }

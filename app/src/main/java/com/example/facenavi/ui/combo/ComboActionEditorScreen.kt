@@ -68,8 +68,9 @@ import com.example.facenavi.domain.model.ComboStepType
 import com.example.facenavi.domain.model.FaceGesture
 import com.example.facenavi.domain.model.GestureCategory
 import com.example.facenavi.domain.model.SystemAction
+import androidx.compose.material3.MaterialTheme
 import com.example.facenavi.ui.components.GlassCard
-import com.example.facenavi.ui.theme.TechTheme
+import com.example.facenavi.ui.theme.IOSColors
 
 /**
  * 組合動作編輯器畫面
@@ -99,7 +100,7 @@ fun ComboActionEditorScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(TechTheme.Background)
+            .background(MaterialTheme.colorScheme.background)
     ) {
         // 頂部欄
         EditorTopBar(
@@ -120,7 +121,7 @@ fun ComboActionEditorScreen(
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(
                             text = "基本資訊",
-                            color = TechTheme.TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium
                         )
@@ -169,24 +170,24 @@ fun ComboActionEditorScreen(
                             modifier = Modifier
                                 .size(40.dp)
                                 .clip(CircleShape)
-                                .background(TechTheme.AccentBlue.copy(alpha = 0.2f))
+                                .background(IOSColors.Blue.copy(alpha = 0.2f))
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
                                 contentDescription = null,
-                                tint = TechTheme.AccentBlue
+                                tint = IOSColors.Blue
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "觸發手勢",
-                                color = TechTheme.TextSecondary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontSize = 12.sp
                             )
                             Text(
                                 text = editing.gesture.displayName,
-                                color = TechTheme.TextPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Medium
                             )
@@ -194,7 +195,7 @@ fun ComboActionEditorScreen(
                         Icon(
                             imageVector = Icons.Default.Edit,
                             contentDescription = "選擇",
-                            tint = TechTheme.TextSecondary
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -208,14 +209,14 @@ fun ComboActionEditorScreen(
                 ) {
                     Text(
                         text = "動作序列",
-                        color = TechTheme.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Medium
                     )
                     Spacer(modifier = Modifier.weight(1f))
                     Text(
                         text = "${editing.steps.size} 個步驟",
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp
                     )
                 }
@@ -241,7 +242,7 @@ fun ComboActionEditorScreen(
                 Button(
                     onClick = { showAddStepSheet = true },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = TechTheme.AccentBlue.copy(alpha = 0.2f)
+                        containerColor = IOSColors.Blue.copy(alpha = 0.2f)
                     ),
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -249,12 +250,12 @@ fun ComboActionEditorScreen(
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = null,
-                        tint = TechTheme.AccentBlue
+                        tint = IOSColors.Blue
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "新增步驟",
-                        color = TechTheme.AccentBlue
+                        color = IOSColors.Blue
                     )
                 }
             }
@@ -313,7 +314,7 @@ private fun EditorTopBar(
     canSave: Boolean
 ) {
     Surface(
-        color = TechTheme.SurfaceCard,
+        color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -326,12 +327,12 @@ private fun EditorTopBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "返回",
-                    tint = TechTheme.TextPrimary
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
             Text(
                 text = title,
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f)
@@ -340,8 +341,8 @@ private fun EditorTopBar(
                 onClick = onSave,
                 enabled = canSave,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TechTheme.AccentGreen,
-                    disabledContainerColor = TechTheme.TextSecondary.copy(alpha = 0.3f)
+                    containerColor = IOSColors.Green,
+                    disabledContainerColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
                 ),
                 shape = RoundedCornerShape(8.dp)
             ) {
@@ -383,7 +384,7 @@ private fun StepCard(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(TechTheme.AccentBlue)
+                        .background(IOSColors.Blue)
                 ) {
                     Text(
                         text = "${index + 1}",
@@ -399,12 +400,12 @@ private fun StepCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = step.type.displayName,
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                     Text(
                         text = step.getDescription(),
-                        color = TechTheme.TextPrimary,
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -420,7 +421,7 @@ private fun StepCard(
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowUp,
                                 contentDescription = "上移",
-                                tint = TechTheme.TextSecondary,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -433,7 +434,7 @@ private fun StepCard(
                             Icon(
                                 imageVector = Icons.Default.KeyboardArrowDown,
                                 contentDescription = "下移",
-                                tint = TechTheme.TextSecondary,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -446,7 +447,7 @@ private fun StepCard(
                             Icon(
                                 imageVector = Icons.Default.LocationOn,
                                 contentDescription = "編輯位置",
-                                tint = TechTheme.AccentCyan,
+                                tint = IOSColors.Cyan,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -458,7 +459,7 @@ private fun StepCard(
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = "刪除",
-                            tint = TechTheme.AccentRed,
+                            tint = IOSColors.Red,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -478,13 +479,13 @@ private fun StepCard(
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = null,
-                        tint = TechTheme.TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         text = "延遲: ${step.delayAfterMs}ms",
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 12.sp
                     )
                 }
@@ -497,8 +498,8 @@ private fun StepCard(
                         valueRange = 0f..2000f,
                         steps = 19,
                         colors = SliderDefaults.colors(
-                            thumbColor = TechTheme.AccentBlue,
-                            activeTrackColor = TechTheme.AccentBlue
+                            thumbColor = IOSColors.Blue,
+                            activeTrackColor = IOSColors.Blue
                         )
                     )
                 }
@@ -522,7 +523,7 @@ private fun GestureSelectorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = TechTheme.SurfaceCard
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier
@@ -531,7 +532,7 @@ private fun GestureSelectorSheet(
         ) {
             Text(
                 text = "選擇觸發手勢",
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -540,14 +541,14 @@ private fun GestureSelectorSheet(
             gestures.forEach { (category, gestureList) ->
                 Text(
                     text = category.displayName,
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
                 gestureList.forEach { gesture ->
                     Surface(
                         color = if (gesture == selectedGesture)
-                            TechTheme.AccentBlue.copy(alpha = 0.2f)
+                            IOSColors.Blue.copy(alpha = 0.2f)
                         else
                             Color.Transparent,
                         shape = RoundedCornerShape(8.dp),
@@ -561,14 +562,14 @@ private fun GestureSelectorSheet(
                         ) {
                             Text(
                                 text = gesture.displayName,
-                                color = TechTheme.TextPrimary,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
                             )
                             if (gesture == selectedGesture) {
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = TechTheme.AccentBlue
+                                    tint = IOSColors.Blue
                                 )
                             }
                         }
@@ -612,7 +613,7 @@ private fun AddStepSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = TechTheme.SurfaceCard
+        containerColor = MaterialTheme.colorScheme.surface
     ) {
         Column(
             modifier = Modifier
@@ -621,7 +622,7 @@ private fun AddStepSheet(
         ) {
             Text(
                 text = "新增步驟",
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -657,12 +658,12 @@ private fun AddStepSheet(
                 ) {
                     Text(
                         text = "選擇操作",
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp,
                         modifier = Modifier.weight(1f)
                     )
                     TextButton(onClick = { showActionSelector = false }) {
-                        Text("返回", color = TechTheme.AccentBlue)
+                        Text("返回", color = IOSColors.Blue)
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -693,7 +694,7 @@ private fun AddStepSheet(
                                 // 分類中的動作
                                 items(actionsInCategory) { action ->
                                     Surface(
-                                        color = TechTheme.CardBackground,
+                                        color = MaterialTheme.colorScheme.surfaceVariant,
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
                                             .fillMaxWidth()
@@ -714,12 +715,12 @@ private fun AddStepSheet(
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = action.displayName,
-                                                    color = TechTheme.TextPrimary,
+                                                    color = MaterialTheme.colorScheme.onSurface,
                                                     fontSize = 14.sp
                                                 )
                                                 Text(
                                                     text = action.description,
-                                                    color = TechTheme.TextSecondary,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     fontSize = 11.sp
                                                 )
                                             }
@@ -728,7 +729,7 @@ private fun AddStepSheet(
                                                 Icon(
                                                     imageVector = Icons.Default.PlayArrow,
                                                     contentDescription = null,
-                                                    tint = TechTheme.TextSecondary,
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                             }
@@ -742,7 +743,7 @@ private fun AddStepSheet(
                 // 等待時間輸入
                 Text(
                     text = "等待時間: ${waitDuration.toLong()}ms",
-                    color = TechTheme.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 16.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -752,8 +753,8 @@ private fun AddStepSheet(
                     valueRange = 100f..5000f,
                     steps = 48,
                     colors = SliderDefaults.colors(
-                        thumbColor = TechTheme.AccentBlue,
-                        activeTrackColor = TechTheme.AccentBlue
+                        thumbColor = IOSColors.Blue,
+                        activeTrackColor = IOSColors.Blue
                     )
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -764,16 +765,16 @@ private fun AddStepSheet(
                     Button(
                         onClick = { showWaitInput = false },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = TechTheme.CardBackground
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
                         ),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("返回", color = TechTheme.TextSecondary)
+                        Text("返回", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Button(
                         onClick = { onAddWait(waitDuration.toLong()) },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = TechTheme.AccentBlue
+                            containerColor = IOSColors.Blue
                         ),
                         modifier = Modifier.weight(1f)
                     ) {
@@ -795,7 +796,7 @@ private fun StepTypeOption(
     onClick: () -> Unit
 ) {
     Surface(
-        color = TechTheme.CardBackground,
+        color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -810,25 +811,25 @@ private fun StepTypeOption(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(TechTheme.AccentBlue.copy(alpha = 0.2f))
+                    .background(IOSColors.Blue.copy(alpha = 0.2f))
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = TechTheme.AccentBlue
+                    tint = IOSColors.Blue
                 )
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(
                     text = title,
-                    color = TechTheme.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
                     text = description,
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 12.sp
                 )
             }
@@ -838,26 +839,26 @@ private fun StepTypeOption(
 
 @Composable
 private fun textFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = TechTheme.AccentBlue,
-    unfocusedBorderColor = TechTheme.TextSecondary.copy(alpha = 0.3f),
-    focusedLabelColor = TechTheme.AccentBlue,
-    unfocusedLabelColor = TechTheme.TextSecondary,
-    cursorColor = TechTheme.AccentBlue,
-    focusedTextColor = TechTheme.TextPrimary,
-    unfocusedTextColor = TechTheme.TextPrimary
+    focusedBorderColor = IOSColors.Blue,
+    unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+    focusedLabelColor = IOSColors.Blue,
+    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    cursorColor = IOSColors.Blue,
+    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+    unfocusedTextColor = MaterialTheme.colorScheme.onSurface
 )
 
 @Composable
 private fun getCategoryColor(category: ActionCategory): Color {
     return when (category) {
-        ActionCategory.BASIC -> TechTheme.AccentBlue
-        ActionCategory.SCROLL -> TechTheme.AccentGreen
-        ActionCategory.NAVIGATION -> TechTheme.AccentYellow
+        ActionCategory.BASIC -> IOSColors.Blue
+        ActionCategory.SCROLL -> IOSColors.Green
+        ActionCategory.NAVIGATION -> IOSColors.Yellow
         ActionCategory.MEDIA -> Color(0xFFE91E63)
         ActionCategory.SYSTEM -> Color(0xFFFF9800)
-        ActionCategory.CURSOR -> TechTheme.AccentCyan
+        ActionCategory.CURSOR -> IOSColors.Cyan
         ActionCategory.MODE -> Color(0xFF9C27B0)
         ActionCategory.APP -> Color(0xFF00BCD4)
-        ActionCategory.NONE -> TechTheme.TextSecondary
+        ActionCategory.NONE -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 }

@@ -2,11 +2,11 @@ package com.example.facenavi.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.facenavi.ui.theme.TechTheme
 
 @Composable
 fun GlassCard(
@@ -14,7 +14,7 @@ fun GlassCard(
     content: @Composable () -> Unit
 ) {
     Surface(
-        color = TechTheme.SurfaceCard,
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(14.dp),
         modifier = modifier.fillMaxWidth()
     ) {

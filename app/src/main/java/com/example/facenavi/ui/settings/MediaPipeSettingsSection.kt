@@ -4,7 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,17 +17,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.facenavi.domain.model.MediaPipePreset
-import com.example.facenavi.ui.theme.TechTheme
+import com.example.facenavi.ui.theme.IOSColors
+import com.example.facenavi.ui.theme.FaceNaviTheme
 
 /**
  * MediaPipe 臉部辨識設定區塊
- *
- * 提供:
- * - 預設模式選擇 (預設/高精準/低光環境/自訂)
- * - 信心閾值滑桿 (偵測/存在/追蹤)
- * - GPU 加速開關
- * - 自適應閾值開關
- * - Blendshape 平滑設定
  */
 @Composable
 fun MediaPipeSettingsSection(
@@ -54,24 +47,18 @@ fun MediaPipeSettingsSection(
 ) {
     var showAdvanced by remember { mutableStateOf(preset == MediaPipePreset.CUSTOM) }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(TechTheme.CardBackground)
-            .padding(16.dp)
-    ) {
+    Column(modifier = modifier.padding(16.dp)) {
         // 標題
         Text(
             text = "臉部辨識設定",
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.White
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface
         )
         Text(
             text = "MediaPipe Face Landmarker 參數",
-            fontSize = 12.sp,
-            color = TechTheme.TextSecondary
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -80,7 +67,7 @@ fun MediaPipeSettingsSection(
         Text(
             text = "預設模式",
             fontSize = 14.sp,
-            color = TechTheme.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(bottom = 8.dp)
         )
         Row(
@@ -130,12 +117,12 @@ fun MediaPipeSettingsSection(
         Text(
             text = preset.description,
             fontSize = 12.sp,
-            color = TechTheme.TextSecondary.copy(alpha = 0.7f)
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         )
 
         // 開關設定
         Spacer(modifier = Modifier.height(16.dp))
-        Divider(color = Color.DarkGray, thickness = 1.dp)
+        HorizontalDivider(color = FaceNaviTheme.extendedColors.divider, thickness = 0.5.dp)
         Spacer(modifier = Modifier.height(12.dp))
 
         // 自適應閾值開關
@@ -164,20 +151,20 @@ fun MediaPipeSettingsSection(
         ) {
             Column {
                 Spacer(modifier = Modifier.height(16.dp))
-                Divider(color = Color.DarkGray, thickness = 1.dp)
+                HorizontalDivider(color = FaceNaviTheme.extendedColors.divider, thickness = 0.5.dp)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     text = "信心閾值設定",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.White,
+                    color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
                 Text(
                     text = "閾值越高過濾越嚴格，減少誤判但可能漏檢",
                     fontSize = 11.sp,
-                    color = TechTheme.TextSecondary.copy(alpha = 0.7f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                     modifier = Modifier.padding(bottom = 12.dp)
                 )
 
@@ -213,7 +200,7 @@ fun MediaPipeSettingsSection(
             ) {
                 Text(
                     text = if (showAdvanced) "隱藏進階設定" else "顯示進階設定",
-                    color = TechTheme.AccentBlue,
+                    color = IOSColors.Blue,
                     fontSize = 14.sp
                 )
             }
@@ -221,7 +208,7 @@ fun MediaPipeSettingsSection(
 
         // Blendshape 平滑設定
         Spacer(modifier = Modifier.height(16.dp))
-        Divider(color = Color.DarkGray, thickness = 1.dp)
+        HorizontalDivider(color = FaceNaviTheme.extendedColors.divider, thickness = 0.5.dp)
         Spacer(modifier = Modifier.height(12.dp))
 
         // Blendshape 平滑開關
@@ -277,7 +264,7 @@ private fun MediaPipePresetChip(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(if (selected) TechTheme.AccentBlue else Color(0xFF2C2C2E))
+            .background(if (selected) IOSColors.Blue else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 4.dp),
         contentAlignment = Alignment.Center
@@ -286,7 +273,7 @@ private fun MediaPipePresetChip(
             text = text,
             fontSize = 12.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = Color.White,
+            color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1
         )
     }
@@ -309,12 +296,12 @@ private fun SettingToggleRow(
             Text(
                 text = title,
                 fontSize = 14.sp,
-                color = Color.White
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = description,
                 fontSize = 11.sp,
-                color = TechTheme.TextSecondary.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             )
         }
         Switch(
@@ -322,9 +309,9 @@ private fun SettingToggleRow(
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = Color.White,
-                checkedTrackColor = TechTheme.AccentGreen,
-                uncheckedThumbColor = Color.Gray,
-                uncheckedTrackColor = Color.DarkGray
+                checkedTrackColor = IOSColors.Green,
+                uncheckedThumbColor = Color.White,
+                uncheckedTrackColor = Color.LightGray
             )
         )
     }
@@ -345,24 +332,24 @@ private fun ConfidenceSlider(
             Text(
                 text = label,
                 fontSize = 14.sp,
-                color = TechTheme.TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = "${(value * 100).toInt()}%",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
-                color = TechTheme.AccentBlue
+                color = IOSColors.Blue
             )
         }
         Slider(
             value = value,
             onValueChange = onValueChange,
             valueRange = 0.1f..1.0f,
-            steps = 8,  // 10% 間隔
+            steps = 8,
             colors = SliderDefaults.colors(
-                thumbColor = TechTheme.AccentBlue,
-                activeTrackColor = TechTheme.AccentBlue,
-                inactiveTrackColor = Color.DarkGray
+                thumbColor = IOSColors.Blue,
+                activeTrackColor = IOSColors.Blue,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
         )
     }
@@ -385,13 +372,13 @@ private fun BlendshapeSlider(
             Text(
                 text = label,
                 fontSize = 14.sp,
-                color = TechTheme.TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = valueFormatter(value),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
-                color = TechTheme.AccentGreen
+                color = IOSColors.Green
             )
         }
         Slider(
@@ -399,9 +386,9 @@ private fun BlendshapeSlider(
             onValueChange = onValueChange,
             valueRange = valueRange,
             colors = SliderDefaults.colors(
-                thumbColor = TechTheme.AccentGreen,
-                activeTrackColor = TechTheme.AccentGreen,
-                inactiveTrackColor = Color.DarkGray
+                thumbColor = IOSColors.Green,
+                activeTrackColor = IOSColors.Green,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
         )
     }

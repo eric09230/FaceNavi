@@ -54,7 +54,8 @@ import com.example.facenavi.domain.model.CalibrationItem
 import com.example.facenavi.domain.model.ExpressionCalibrationState
 import com.example.facenavi.domain.model.PeakDetectorStatus
 import com.example.facenavi.ui.components.GlassCard
-import com.example.facenavi.ui.theme.TechTheme
+import androidx.compose.material3.MaterialTheme
+import com.example.facenavi.ui.theme.IOSColors
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -90,7 +91,7 @@ fun ExpressionCalibrationScreen(
                             is ExpressionCalibrationState.Complete -> "校正完成"
                             is ExpressionCalibrationState.Error -> "錯誤"
                         },
-                        color = TechTheme.TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
@@ -108,16 +109,16 @@ fun ExpressionCalibrationScreen(
                                 Icons.Default.Close
                             },
                             contentDescription = "返回",
-                            tint = TechTheme.TextPrimary
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = TechTheme.Background
+                    containerColor = MaterialTheme.colorScheme.background
                 )
             )
         },
-        containerColor = TechTheme.Background
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -184,7 +185,7 @@ private fun IntroContent(
             modifier = Modifier
                 .size(80.dp)
                 .clip(CircleShape)
-                .background(TechTheme.AccentBlue.copy(alpha = 0.2f)),
+                .background(IOSColors.Blue.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -199,7 +200,7 @@ private fun IntroContent(
             text = "表情校正精靈",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = TechTheme.TextPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -207,7 +208,7 @@ private fun IntroContent(
         Text(
             text = "根據你的臉部特徵調整偵測靈敏度\n讓手勢識別更精準",
             fontSize = 16.sp,
-            color = TechTheme.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
@@ -222,7 +223,7 @@ private fun IntroContent(
                     text = "校正流程",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TechTheme.TextPrimary
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -236,7 +237,7 @@ private fun IntroContent(
                 Text(
                     text = "預計時間：約 4 分鐘",
                     fontSize = 14.sp,
-                    color = TechTheme.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -252,7 +253,7 @@ private fun IntroContent(
                     Icon(
                         imageVector = Icons.Default.Check,
                         contentDescription = null,
-                        tint = TechTheme.AccentGreen,
+                        tint = IOSColors.Green,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -260,12 +261,12 @@ private fun IntroContent(
                         Text(
                             text = "已有校正資料",
                             fontSize = 14.sp,
-                            color = TechTheme.TextPrimary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "上次校正：${formatTime(lastCalibrationTime)}",
                             fontSize = 12.sp,
-                            color = TechTheme.TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -281,7 +282,7 @@ private fun IntroContent(
                 .fillMaxWidth()
                 .height(50.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = TechTheme.AccentBlue
+                containerColor = IOSColors.Blue
             ),
             shape = RoundedCornerShape(12.dp)
         ) {
@@ -305,7 +306,7 @@ private fun IntroContent(
                 Text(
                     text = "手動選擇校正項目",
                     fontSize = 16.sp,
-                    color = TechTheme.AccentBlue
+                    color = IOSColors.Blue
                 )
             }
         }
@@ -324,21 +325,21 @@ private fun CalibrationStep(number: String, text: String) {
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
-                .background(TechTheme.AccentBlue.copy(alpha = 0.2f)),
+                .background(IOSColors.Blue.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = number,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = TechTheme.AccentBlue
+                color = IOSColors.Blue
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
             text = text,
             fontSize = 14.sp,
-            color = TechTheme.TextPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -370,7 +371,7 @@ private fun BaselineCaptureContent(
             modifier = Modifier
                 .size(120.dp)
                 .clip(CircleShape)
-                .background(TechTheme.SurfaceCard),
+                .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -385,7 +386,7 @@ private fun BaselineCaptureContent(
             text = "放鬆狀態校正",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = TechTheme.TextPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -393,7 +394,7 @@ private fun BaselineCaptureContent(
         Text(
             text = "請保持面無表情\n放鬆臉部所有肌肉",
             fontSize = 16.sp,
-            color = TechTheme.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
@@ -408,13 +409,13 @@ private fun BaselineCaptureContent(
                     text = "⚠️ 注意事項",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TechTheme.AccentYellow
+                    color = IOSColors.Yellow
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "• 眼睛直視上方的 😐 圖示\n• 不要眨眼、不要張嘴、不要做任何表情\n• 這 10 秒會記錄你的「自然放鬆」狀態",
                     fontSize = 13.sp,
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 20.sp
                 )
             }
@@ -429,8 +430,8 @@ private fun BaselineCaptureContent(
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp)),
-            color = TechTheme.AccentBlue,
-            trackColor = TechTheme.SurfaceCard
+            color = IOSColors.Blue,
+            trackColor = MaterialTheme.colorScheme.surface
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -438,7 +439,7 @@ private fun BaselineCaptureContent(
         Text(
             text = "採集中: ${String.format("%.1f", state.elapsedSeconds)}s / ${state.totalSeconds.toInt()}s",
             fontSize = 14.sp,
-            color = TechTheme.TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -452,7 +453,7 @@ private fun BaselineCaptureContent(
                     text = "即時數據",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TechTheme.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -475,7 +476,7 @@ private fun BaselineCaptureContent(
         Text(
             text = "💡 這會作為你的基準值，後續表情閾值會根據此調整",
             fontSize = 12.sp,
-            color = TechTheme.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }
@@ -510,7 +511,7 @@ private fun GestureCaptureContent(
             modifier = Modifier
                 .size(100.dp)
                 .clip(CircleShape)
-                .background(TechTheme.SurfaceCard),
+                .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
             Text(
@@ -525,7 +526,7 @@ private fun GestureCaptureContent(
             text = state.item.displayName,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = TechTheme.TextPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -533,7 +534,7 @@ private fun GestureCaptureContent(
         Text(
             text = state.item.instruction,
             fontSize = 16.sp,
-            color = TechTheme.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
@@ -546,8 +547,8 @@ private fun GestureCaptureContent(
                 .fillMaxWidth()
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp)),
-            color = TechTheme.AccentGreen,
-            trackColor = TechTheme.SurfaceCard
+            color = IOSColors.Green,
+            trackColor = MaterialTheme.colorScheme.surface
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -555,7 +556,7 @@ private fun GestureCaptureContent(
         Text(
             text = "已偵測: ${state.collectedPeaks.size}/5",
             fontSize = 14.sp,
-            color = TechTheme.TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         // 偵測狀態指示
@@ -568,7 +569,7 @@ private fun GestureCaptureContent(
                 text = "偵測中...",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TechTheme.AccentBlue,
+                color = IOSColors.Blue,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
@@ -582,7 +583,7 @@ private fun GestureCaptureContent(
                 text = "✓ 已記錄",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = TechTheme.AccentGreen,
+                color = IOSColors.Green,
                 modifier = Modifier.padding(top = 8.dp)
             )
         }
@@ -598,7 +599,7 @@ private fun GestureCaptureContent(
                     text = "即時數據",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TechTheme.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -617,7 +618,7 @@ private fun GestureCaptureContent(
                     Text(
                         text = "已採集峰值",
                         fontSize = 12.sp,
-                        color = TechTheme.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -626,7 +627,7 @@ private fun GestureCaptureContent(
                             Text(
                                 text = "#${index + 1}: ${String.format("%.2f", peak.value)}",
                                 fontSize = 12.sp,
-                                color = TechTheme.AccentGreen
+                                color = IOSColors.Green
                             )
                         }
                     }
@@ -650,7 +651,7 @@ private fun GestureCaptureContent(
             ) {
                 Text(
                     text = "跳過此項目",
-                    color = TechTheme.TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
@@ -664,13 +665,13 @@ private fun GestureCaptureContent(
                 Icon(
                     imageVector = Icons.Default.Refresh,
                     contentDescription = null,
-                    tint = TechTheme.AccentBlue,
+                    tint = IOSColors.Blue,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = "重做",
-                    color = TechTheme.AccentBlue
+                    color = IOSColors.Blue
                 )
             }
         }
@@ -703,13 +704,13 @@ private fun CompleteContent(
             modifier = Modifier
                 .size(80.dp)
                 .clip(CircleShape)
-                .background(TechTheme.AccentGreen.copy(alpha = 0.2f)),
+                .background(IOSColors.Green.copy(alpha = 0.2f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = TechTheme.AccentGreen,
+                tint = IOSColors.Green,
                 modifier = Modifier.size(40.dp)
             )
         }
@@ -720,7 +721,7 @@ private fun CompleteContent(
             text = "校正完成！",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color = TechTheme.TextPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -737,13 +738,13 @@ private fun CompleteContent(
                     Text(
                         text = "已校正項目",
                         fontSize = 14.sp,
-                        color = TechTheme.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = "${profile.completedCount} 項",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = TechTheme.AccentGreen
+                        color = IOSColors.Green
                     )
                 }
 
@@ -756,12 +757,12 @@ private fun CompleteContent(
                         Text(
                             text = "已跳過項目",
                             fontSize = 14.sp,
-                            color = TechTheme.TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Text(
                             text = "${profile.skippedCount} 項",
                             fontSize = 14.sp,
-                            color = TechTheme.TextSecondary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -789,7 +790,7 @@ private fun CompleteContent(
                         Text(
                             text = gesture.displayName,
                             fontSize = 13.sp,
-                            color = if (result.isSkipped) TechTheme.TextSecondary else TechTheme.TextPrimary
+                            color = if (result.isSkipped) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
                         )
                         Row(
                             verticalAlignment = Alignment.CenterVertically
@@ -798,19 +799,19 @@ private fun CompleteContent(
                                 Text(
                                     text = String.format("%.2f", result.baselineValue),
                                     fontSize = 11.sp,
-                                    color = TechTheme.TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = " → ",
                                     fontSize = 11.sp,
-                                    color = TechTheme.TextSecondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                             Text(
                                 text = if (result.isSkipped) "跳過" else String.format("%.2f", result.calculatedThreshold),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (result.isSkipped) TechTheme.TextSecondary else TechTheme.AccentGreen
+                                color = if (result.isSkipped) MaterialTheme.colorScheme.onSurfaceVariant else IOSColors.Green
                             )
                         }
                     }
@@ -823,7 +824,7 @@ private fun CompleteContent(
         Text(
             text = "💡 新的閾值已立即套用",
             fontSize = 14.sp,
-            color = TechTheme.AccentGreen
+            color = IOSColors.Green
         )
 
         Spacer(modifier = Modifier.weight(1f))
@@ -835,7 +836,7 @@ private fun CompleteContent(
                 .fillMaxWidth()
                 .height(50.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = TechTheme.AccentBlue
+                containerColor = IOSColors.Blue
             ),
             shape = RoundedCornerShape(12.dp)
         ) {
@@ -853,7 +854,7 @@ private fun CompleteContent(
         ) {
             Text(
                 text = "前往手勢測試驗證效果",
-                color = TechTheme.AccentBlue
+                color = IOSColors.Blue
             )
         }
 
@@ -881,7 +882,7 @@ private fun ErrorContent(
         Icon(
             imageVector = Icons.Default.Close,
             contentDescription = null,
-            tint = TechTheme.AccentRed,
+            tint = IOSColors.Red,
             modifier = Modifier.size(64.dp)
         )
 
@@ -891,7 +892,7 @@ private fun ErrorContent(
             text = "發生錯誤",
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
-            color = TechTheme.TextPrimary
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -899,7 +900,7 @@ private fun ErrorContent(
         Text(
             text = message,
             fontSize = 16.sp,
-            color = TechTheme.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
 
@@ -909,7 +910,7 @@ private fun ErrorContent(
             Button(
                 onClick = onRetry,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = TechTheme.AccentBlue
+                    containerColor = IOSColors.Blue
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
@@ -922,7 +923,7 @@ private fun ErrorContent(
         TextButton(onClick = onBack) {
             Text(
                 text = "返回",
-                color = TechTheme.TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -952,7 +953,7 @@ private fun BlendshapeBar(
         Text(
             text = name.take(16),
             fontSize = 11.sp,
-            color = if (isHighlighted) TechTheme.AccentBlue else TechTheme.TextSecondary,
+            color = if (isHighlighted) IOSColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(100.dp)
         )
 
@@ -961,7 +962,7 @@ private fun BlendshapeBar(
                 .weight(1f)
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(TechTheme.Background)
+                .background(MaterialTheme.colorScheme.background)
         ) {
             Box(
                 modifier = Modifier
@@ -969,8 +970,8 @@ private fun BlendshapeBar(
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp))
                     .background(
-                        if (isHighlighted) TechTheme.AccentBlue
-                        else TechTheme.TextSecondary.copy(alpha = 0.5f)
+                        if (isHighlighted) IOSColors.Blue
+                        else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                     )
             )
         }
@@ -980,7 +981,7 @@ private fun BlendshapeBar(
         Text(
             text = String.format("%.2f", animatedValue),
             fontSize = 11.sp,
-            color = if (isHighlighted) TechTheme.AccentBlue else TechTheme.TextSecondary,
+            color = if (isHighlighted) IOSColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.width(36.dp)
         )
     }

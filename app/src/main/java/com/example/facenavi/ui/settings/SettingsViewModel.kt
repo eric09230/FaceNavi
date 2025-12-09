@@ -12,8 +12,10 @@ import com.example.facenavi.domain.model.SnappingConfig
 import com.example.facenavi.domain.model.SnappingMode
 import com.example.facenavi.domain.model.UserSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -43,6 +45,21 @@ class SettingsViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = SnappingConfig.DEFAULT
         )
+
+    val hasCustomProfile: StateFlow<Boolean> = settingsRepository.hasCustomProfileFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = false
+        )
+
+    // Toast message for user feedback
+    private val _toastMessage = MutableStateFlow<String?>(null)
+    val toastMessage: StateFlow<String?> = _toastMessage.asStateFlow()
+
+    fun clearToastMessage() {
+        _toastMessage.value = null
+    }
 
     fun toggleDwell(enabled: Boolean) {
         viewModelScope.launch {
@@ -214,6 +231,54 @@ class SettingsViewModel @Inject constructor(
     fun updateCameraFpsSettings(mode: CameraFpsMode, customFps: Int = 30, cameraMaxFps: Int = CameraFpsMode.MAX_FPS) {
         viewModelScope.launch {
             settingsRepository.updateCameraFpsSettings(mode, customFps, cameraMaxFps)
+        }
+    }
+
+    // ==================== 游標移動方式設定（互斥模式）====================
+
+    /**
+     * 切換游標移動方式（位置控制 vs 速度控制）
+     * 這兩種模式互斥，切換時會自動啟用一個並停用另一個
+     */
+    fun setCursorMovementMode(mode: CursorMovementMode) {
+        viewModelScope.launch {
+            when (mode) {
+                CursorMovementMode.POSITION -> {
+                    // 啟用位置控制（回應曲線），停用速度控制
+                    settingsRepository.updateResponseCurveSettings(
+                        enabled = true,
+                        deadZone = settings.value.responseCurveDeadZone,
+                        precisionThreshold = settings.value.responseCurvePrecisionThreshold,
+                        precisionSensitivity = settings.value.responseCurvePrecisionSensitivity,
+                        fastMaxSensitivity = settings.value.responseCurveFastMaxSensitivity,
+                        curveType = settings.value.responseCurveType
+                    )
+                    settingsRepository.updateVelocityControlEnabled(false)
+                }
+                CursorMovementMode.VELOCITY -> {
+                    // 啟用速度控制，停用位置控制（回應曲線）
+                    settingsRepository.updateVelocityControlEnabled(true)
+                    settingsRepository.updateResponseCurveSettings(
+                        enabled = false,
+                        deadZone = settings.value.responseCurveDeadZone,
+                        precisionThreshold = settings.value.responseCurvePrecisionThreshold,
+                        precisionSensitivity = settings.value.responseCurvePrecisionSensitivity,
+                        fastMaxSensitivity = settings.value.responseCurveFastMaxSensitivity,
+                        curveType = settings.value.responseCurveType
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * 取得當前游標移動方式
+     */
+    fun getCurrentCursorMovementMode(): CursorMovementMode {
+        return if (settings.value.velocityControlEnabled) {
+            CursorMovementMode.VELOCITY
+        } else {
+            CursorMovementMode.POSITION
         }
     }
 
@@ -703,6 +768,70 @@ class SettingsViewModel @Inject constructor(
     fun updateVelocityEdgeResetDelay(delayMs: Long) {
         viewModelScope.launch {
             settingsRepository.updateVelocityEdgeResetDelay(delayMs)
+        }
+    }
+
+    // ==================== 靈敏度設定 (從 DashboardViewModel 移入) ====================
+
+    fun updateSensitivityX(value: Float) {
+        viewModelScope.launch {
+            settingsRepository.updateSensitivity(
+                x = value,
+                y = settings.value.sensitivityY
+            )
+        }
+    }
+
+    fun updateSensitivityY(value: Float) {
+        viewModelScope.launch {
+            settingsRepository.updateSensitivity(
+                x = settings.value.sensitivityX,
+                y = value
+            )
+        }
+    }
+
+    fun updateSmoothingFactor(value: Float) {
+        viewModelScope.launch {
+            settingsRepository.updateSmoothingFactor(value)
+        }
+    }
+
+    fun updateCustomSensitivityEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.updateCustomSensitivityEnabled(enabled)
+        }
+    }
+
+    // ==================== 設定檔管理 (從 DashboardViewModel 移入) ====================
+
+    /**
+     * 儲存當前設定為「我的設定」
+     */
+    fun saveAsCustomProfile() {
+        viewModelScope.launch {
+            settingsRepository.saveCurrentAsCustomProfile()
+            _toastMessage.value = "已儲存為我的設定"
+        }
+    }
+
+    /**
+     * 載入「我的設定」
+     */
+    fun loadCustomProfile() {
+        viewModelScope.launch {
+            settingsRepository.loadCustomProfile()
+            _toastMessage.value = "已載入我的設定"
+        }
+    }
+
+    /**
+     * 重置為系統預設值
+     */
+    fun resetToDefaults() {
+        viewModelScope.launch {
+            settingsRepository.resetToSystemDefaults()
+            _toastMessage.value = "已重置為預設值"
         }
     }
 }

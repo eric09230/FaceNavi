@@ -23,7 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.facenavi.domain.model.VelocityControlConfig
-import com.example.facenavi.ui.theme.TechTheme
+import com.example.facenavi.ui.theme.IOSColors
+import com.example.facenavi.ui.theme.FaceNaviTheme
 
 /**
  * 速度控制模式設定區塊
@@ -74,11 +75,7 @@ fun VelocityControlSettingsSection(
     var showInfo by remember { mutableStateOf(false) }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(TechTheme.CardBackground)
-            .padding(16.dp)
+        modifier = modifier.padding(16.dp)
     ) {
         // 標題與開關
         Row(
@@ -93,27 +90,27 @@ fun VelocityControlSettingsSection(
                             text = "速度控制模式",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         // 實驗標籤
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(4.dp))
-                                .background(TechTheme.AccentOrange.copy(alpha = 0.2f))
+                                .background(IOSColors.Orange.copy(alpha = 0.2f))
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = "新功能",
                                 fontSize = 10.sp,
-                                color = TechTheme.AccentOrange
+                                color = IOSColors.Orange
                             )
                         }
                     }
                     Text(
                         text = "持續移動，更穩定的控制",
                         fontSize = 12.sp,
-                        color = TechTheme.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -122,7 +119,7 @@ fun VelocityControlSettingsSection(
                     Icon(
                         imageVector = Icons.Default.Info,
                         contentDescription = "說明",
-                        tint = TechTheme.TextSecondary
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 Switch(
@@ -130,9 +127,9 @@ fun VelocityControlSettingsSection(
                     onCheckedChange = onEnabledChange,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
-                        checkedTrackColor = TechTheme.AccentOrange,
+                        checkedTrackColor = IOSColors.Orange,
                         uncheckedThumbColor = Color.Gray,
-                        uncheckedTrackColor = Color.DarkGray
+                        uncheckedTrackColor = Color.LightGray
                     )
                 )
             }
@@ -149,14 +146,14 @@ fun VelocityControlSettingsSection(
                     .fillMaxWidth()
                     .padding(top = 12.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF1A1A1C))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
                     .padding(12.dp)
             ) {
                 Text(
                     text = "位置控制 vs 速度控制",
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.White
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -164,7 +161,7 @@ fun VelocityControlSettingsSection(
                            "• 直覺，但對 MediaPipe 精度要求高\n" +
                            "• 容易因數據抖動導致游標不穩定",
                     fontSize = 12.sp,
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
                 Spacer(modifier = Modifier.height(8.dp))
@@ -174,7 +171,7 @@ fun VelocityControlSettingsSection(
                            "• 頭回正 → 游標停止（停在當前位置）\n" +
                            "• 對精度要求低，更穩定",
                     fontSize = 12.sp,
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 18.sp
                 )
             }
@@ -202,7 +199,7 @@ fun VelocityControlSettingsSection(
             Text(
                 text = "預設模式",
                 fontSize = 14.sp,
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp)
             )
             Row(
@@ -255,7 +252,7 @@ fun VelocityControlSettingsSection(
             ) {
                 Column {
                     Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = Color.DarkGray, thickness = 1.dp)
+                    HorizontalDivider(color = FaceNaviTheme.extendedColors.divider, thickness = 0.5.dp)
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // 速度設定
@@ -263,7 +260,7 @@ fun VelocityControlSettingsSection(
                         text = "移動速度 (px/秒)",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
@@ -272,7 +269,7 @@ fun VelocityControlSettingsSection(
                         value = slowSpeed,
                         valueRange = VelocityControlConfig.SPEED_MIN..400f,
                         valueFormatter = { "${it.toInt()}" },
-                        color = TechTheme.AccentGreen,
+                        color = IOSColors.Green,
                         onValueChange = {
                             onSlowSpeedChange(it)
                             if (preset != "CUSTOM") onPresetChange("CUSTOM")
@@ -284,7 +281,7 @@ fun VelocityControlSettingsSection(
                         value = mediumSpeed,
                         valueRange = 100f..600f,
                         valueFormatter = { "${it.toInt()}" },
-                        color = TechTheme.AccentBlue,
+                        color = IOSColors.Blue,
                         onValueChange = {
                             onMediumSpeedChange(it)
                             if (preset != "CUSTOM") onPresetChange("CUSTOM")
@@ -296,7 +293,7 @@ fun VelocityControlSettingsSection(
                         value = fastSpeed,
                         valueRange = 200f..VelocityControlConfig.SPEED_MAX,
                         valueFormatter = { "${it.toInt()}" },
-                        color = TechTheme.AccentOrange,
+                        color = IOSColors.Orange,
                         onValueChange = {
                             onFastSpeedChange(it)
                             if (preset != "CUSTOM") onPresetChange("CUSTOM")
@@ -310,7 +307,7 @@ fun VelocityControlSettingsSection(
                         text = "區間閾值",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color.White,
+                        color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
@@ -331,7 +328,7 @@ fun VelocityControlSettingsSection(
                         value = slowThreshold,
                         valueRange = VelocityControlConfig.THRESHOLD_MIN..0.5f,
                         valueFormatter = { "${(it * 100).toInt()}%" },
-                        color = TechTheme.AccentGreen,
+                        color = IOSColors.Green,
                         onValueChange = {
                             onSlowThresholdChange(it)
                             if (preset != "CUSTOM") onPresetChange("CUSTOM")
@@ -343,7 +340,7 @@ fun VelocityControlSettingsSection(
                         value = fastThreshold,
                         valueRange = 0.25f..VelocityControlConfig.THRESHOLD_MAX,
                         valueFormatter = { "${(it * 100).toInt()}%" },
-                        color = TechTheme.AccentBlue,
+                        color = IOSColors.Blue,
                         onValueChange = {
                             onFastThresholdChange(it)
                             if (preset != "CUSTOM") onPresetChange("CUSTOM")
@@ -351,7 +348,7 @@ fun VelocityControlSettingsSection(
                     )
 
                     Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = Color.DarkGray, thickness = 1.dp)
+                    HorizontalDivider(color = FaceNaviTheme.extendedColors.divider, thickness = 0.5.dp)
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // 方向鎖定設定
@@ -365,12 +362,12 @@ fun VelocityControlSettingsSection(
                                 text = "方向鎖定",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "減少斜向移動時的抖動",
                                 fontSize = 12.sp,
-                                color = TechTheme.TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Switch(
@@ -378,9 +375,9 @@ fun VelocityControlSettingsSection(
                             onCheckedChange = onDirectionLockEnabledChange,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
-                                checkedTrackColor = TechTheme.AccentGreen,
+                                checkedTrackColor = IOSColors.Green,
                                 uncheckedThumbColor = Color.Gray,
-                                uncheckedTrackColor = Color.DarkGray
+                                uncheckedTrackColor = Color.LightGray
                             )
                         )
                     }
@@ -393,19 +390,19 @@ fun VelocityControlSettingsSection(
                                 value = directionLockRatio,
                                 valueRange = VelocityControlConfig.DIRECTION_LOCK_RATIO_MIN..VelocityControlConfig.DIRECTION_LOCK_RATIO_MAX,
                                 valueFormatter = { "${String.format("%.1f", it)}x" },
-                                color = TechTheme.AccentGreen,
+                                color = IOSColors.Green,
                                 onValueChange = onDirectionLockRatioChange
                             )
                             Text(
                                 text = "數值越低越容易鎖定單一方向",
                                 fontSize = 11.sp,
-                                color = TechTheme.TextSecondary.copy(alpha = 0.7f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = Color.DarkGray, thickness = 1.dp)
+                    HorizontalDivider(color = FaceNaviTheme.extendedColors.divider, thickness = 0.5.dp)
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // 加速度曲線設定
@@ -419,12 +416,12 @@ fun VelocityControlSettingsSection(
                                 text = "加速度曲線",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "持續移動時逐漸加速",
                                 fontSize = 12.sp,
-                                color = TechTheme.TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Switch(
@@ -432,9 +429,9 @@ fun VelocityControlSettingsSection(
                             onCheckedChange = onAccelerationEnabledChange,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
-                                checkedTrackColor = TechTheme.AccentGreen,
+                                checkedTrackColor = IOSColors.Green,
                                 uncheckedThumbColor = Color.Gray,
-                                uncheckedTrackColor = Color.DarkGray
+                                uncheckedTrackColor = Color.LightGray
                             )
                         )
                     }
@@ -447,19 +444,19 @@ fun VelocityControlSettingsSection(
                                 value = accelerationMaxMultiplier,
                                 valueRange = 1.0f..VelocityControlConfig.ACCELERATION_MULTIPLIER_MAX,
                                 valueFormatter = { "${String.format("%.1f", it)}x" },
-                                color = TechTheme.AccentBlue,
+                                color = IOSColors.Blue,
                                 onValueChange = onAccelerationMaxMultiplierChange
                             )
                             Text(
                                 text = "持續移動 ${1.5f + 3f} 秒後達到最大速度",
                                 fontSize = 11.sp,
-                                color = TechTheme.TextSecondary.copy(alpha = 0.7f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = Color.DarkGray, thickness = 1.dp)
+                    HorizontalDivider(color = FaceNaviTheme.extendedColors.divider, thickness = 0.5.dp)
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // 邊緣自動回中心設定
@@ -473,12 +470,12 @@ fun VelocityControlSettingsSection(
                                 text = "邊緣自動回中心",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = Color.White
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "游標停留在邊緣時自動回到螢幕中心",
                                 fontSize = 12.sp,
-                                color = TechTheme.TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Switch(
@@ -486,9 +483,9 @@ fun VelocityControlSettingsSection(
                             onCheckedChange = onEdgeResetEnabledChange,
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
-                                checkedTrackColor = TechTheme.AccentGreen,
+                                checkedTrackColor = IOSColors.Green,
                                 uncheckedThumbColor = Color.Gray,
-                                uncheckedTrackColor = Color.DarkGray
+                                uncheckedTrackColor = Color.LightGray
                             )
                         )
                     }
@@ -501,13 +498,13 @@ fun VelocityControlSettingsSection(
                                 value = edgeThresholdPx,
                                 valueRange = VelocityControlConfig.EDGE_THRESHOLD_MIN..VelocityControlConfig.EDGE_THRESHOLD_MAX,
                                 valueFormatter = { "${it.toInt()} px" },
-                                color = TechTheme.AccentOrange,
+                                color = IOSColors.Orange,
                                 onValueChange = onEdgeThresholdChange
                             )
                             Text(
                                 text = "游標距離螢幕邊緣小於此值時視為在邊緣",
                                 fontSize = 11.sp,
-                                color = TechTheme.TextSecondary.copy(alpha = 0.7f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
 
                             Spacer(modifier = Modifier.height(8.dp))
@@ -517,13 +514,13 @@ fun VelocityControlSettingsSection(
                                 value = edgeResetDelayMs.toFloat(),
                                 valueRange = VelocityControlConfig.EDGE_RESET_DELAY_MIN.toFloat()..VelocityControlConfig.EDGE_RESET_DELAY_MAX.toFloat(),
                                 valueFormatter = { "${(it / 1000f).let { sec -> String.format("%.1f", sec) }} 秒" },
-                                color = TechTheme.AccentOrange,
+                                color = IOSColors.Orange,
                                 onValueChange = { onEdgeResetDelayChange(it.toLong()) }
                             )
                             Text(
                                 text = "在邊緣停留超過此時間後自動移回螢幕中心",
                                 fontSize = 11.sp,
-                                color = TechTheme.TextSecondary.copy(alpha = 0.7f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                             )
                         }
                     }
@@ -539,7 +536,7 @@ fun VelocityControlSettingsSection(
                 ) {
                     Text(
                         text = if (showAdvanced) "隱藏進階設定" else "顯示進階設定",
-                        color = TechTheme.AccentOrange,
+                        color = IOSColors.Orange,
                         fontSize = 14.sp
                     )
                 }
@@ -561,10 +558,13 @@ private fun VelocityZonePreview(
     fastSpeed: Float,
     modifier: Modifier = Modifier
 ) {
+    val backgroundColor = MaterialTheme.colorScheme.surfaceVariant
+    val lineColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+
     Canvas(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF1A1A1C))
+            .background(backgroundColor)
             .padding(8.dp)
     ) {
         val width = size.width
@@ -575,9 +575,9 @@ private fun VelocityZonePreview(
         // 繪製區間背景條
         val zones = listOf(
             Triple(0f, deadZone, Color.Red.copy(alpha = 0.3f)),
-            Triple(deadZone, slowThreshold, TechTheme.AccentGreen.copy(alpha = 0.5f)),
-            Triple(slowThreshold, fastThreshold, TechTheme.AccentBlue.copy(alpha = 0.5f)),
-            Triple(fastThreshold, 1f, TechTheme.AccentOrange.copy(alpha = 0.5f))
+            Triple(deadZone, slowThreshold, IOSColors.Green.copy(alpha = 0.5f)),
+            Triple(slowThreshold, fastThreshold, IOSColors.Blue.copy(alpha = 0.5f)),
+            Triple(fastThreshold, 1f, IOSColors.Orange.copy(alpha = 0.5f))
         )
 
         zones.forEach { (start, end, color) ->
@@ -591,7 +591,7 @@ private fun VelocityZonePreview(
         // 繪製分隔線
         listOf(deadZone, slowThreshold, fastThreshold).forEach { threshold ->
             drawLine(
-                color = Color.White.copy(alpha = 0.5f),
+                color = lineColor,
                 start = Offset(threshold * width, barY - 10),
                 end = Offset(threshold * width, barY + barHeight + 10),
                 strokeWidth = 2f,
@@ -610,9 +610,9 @@ private fun VelocityZonePreview(
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         SpeedLabel("死區", "0", Color.Red.copy(alpha = 0.7f))
-        SpeedLabel("慢速", "${slowSpeed.toInt()}", TechTheme.AccentGreen)
-        SpeedLabel("中速", "${mediumSpeed.toInt()}", TechTheme.AccentBlue)
-        SpeedLabel("快速", "${fastSpeed.toInt()}", TechTheme.AccentOrange)
+        SpeedLabel("慢速", "${slowSpeed.toInt()}", IOSColors.Green)
+        SpeedLabel("中速", "${mediumSpeed.toInt()}", IOSColors.Blue)
+        SpeedLabel("快速", "${fastSpeed.toInt()}", IOSColors.Orange)
     }
 }
 
@@ -628,7 +628,7 @@ private fun SpeedLabel(label: String, speed: String, color: Color) {
             text = speed,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -643,7 +643,7 @@ private fun VelocityPresetChip(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
-            .background(if (selected) TechTheme.AccentOrange else Color(0xFF2C2C2E))
+            .background(if (selected) IOSColors.Orange else MaterialTheme.colorScheme.surfaceVariant)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp),
         contentAlignment = Alignment.Center
@@ -652,7 +652,7 @@ private fun VelocityPresetChip(
             text = text,
             fontSize = 14.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            color = Color.White
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -675,7 +675,7 @@ private fun VelocitySlider(
             Text(
                 text = label,
                 fontSize = 14.sp,
-                color = TechTheme.TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = valueFormatter(value),
@@ -691,7 +691,7 @@ private fun VelocitySlider(
             colors = SliderDefaults.colors(
                 thumbColor = color,
                 activeTrackColor = color,
-                inactiveTrackColor = Color.DarkGray
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
             )
         )
     }

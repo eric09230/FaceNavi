@@ -8,7 +8,7 @@ import com.example.facenavi.domain.model.CalibrationItem
 import com.example.facenavi.ui.calibration.CalibrationScreen
 import com.example.facenavi.ui.calibration.CalibrationItemSelectorScreen
 import com.example.facenavi.ui.calibration.ExpressionCalibrationScreen
-import com.example.facenavi.ui.dashboard.DashboardScreen
+import com.example.facenavi.ui.home.HomeScreen
 import com.example.facenavi.ui.permission.PermissionScreen
 import com.example.facenavi.ui.settings.GestureMappingScreen
 import com.example.facenavi.ui.settings.GestureTestScreen
@@ -35,7 +35,7 @@ fun FaceNaviNavGraph(
                 onNavigateToDashboard = {
                     // Check if calibration is needed
                     if (isCalibrated) {
-                        navController.navigate(Screen.Dashboard.route) {
+                        navController.navigate(Screen.Home.route) {
                             popUpTo(Screen.Permissions.route) { inclusive = true }
                         }
                     } else {
@@ -60,25 +60,29 @@ fun FaceNaviNavGraph(
 
             CalibrationScreen(
                 onCalibrationComplete = {
-                    navController.navigate(Screen.Dashboard.route) {
+                    navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Calibration.route) { inclusive = true }
                     }
                 },
                 onSkip = {
-                    navController.navigate(Screen.Dashboard.route) {
+                    navController.navigate(Screen.Home.route) {
                         popUpTo(Screen.Calibration.route) { inclusive = true }
                     }
                 }
             )
         }
 
-        composable(Screen.Dashboard.route) {
-            DashboardScreen(
+        // New simplified Home screen (iOS style)
+        composable(Screen.Home.route) {
+            HomeScreen(
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)
                 },
                 onNavigateToCalibration = {
                     navController.navigate(Screen.Calibration.route)
+                },
+                onNavigateToExpressionCalibration = {
+                    navController.navigate(Screen.ExpressionCalibrationSelector.route)
                 },
                 onStartService = onStartService,
                 onStopService = onStopService,

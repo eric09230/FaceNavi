@@ -26,6 +26,7 @@ import com.example.facenavi.service.OverlayService
 import com.example.facenavi.service.ServiceStateManager
 import com.example.facenavi.ui.navigation.FaceNaviNavGraph
 import com.example.facenavi.ui.navigation.Screen
+import com.example.facenavi.ui.theme.FaceNaviTheme
 import com.example.facenavi.ui.theme.TechTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
@@ -98,7 +99,7 @@ class MainActivity : ComponentActivity() {
 
                 if (hasCameraPermission && hasOverlayPermission && hasAccessibilityPermission) {
                     if (isCalibrated) {
-                        Screen.Dashboard.route
+                        Screen.Home.route  // Use new Home screen instead of Dashboard
                     } else {
                         Screen.Calibration.route
                     }
@@ -107,21 +108,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            androidx.compose.material3.Surface(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(TechTheme.Background)
-            ) {
-                FaceNaviNavGraph(
-                    navController = navController,
-                    startDestination = startDestination,
-                    onStartService = { startFaceNaviService() },
-                    onStopService = { stopFaceNaviService() },
-                    isServiceRunning = isServiceRunning,
-                    isCalibrated = isCalibrated,
-                    onStartCalibrationCamera = { startCalibrationCamera() },
-                    onStopCalibrationCamera = { stopCalibrationCamera() }
-                )
+            // Wrap in FaceNaviTheme for Light/Dark mode support
+            FaceNaviTheme {
+                androidx.compose.material3.Surface(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    FaceNaviNavGraph(
+                        navController = navController,
+                        startDestination = startDestination,
+                        onStartService = { startFaceNaviService() },
+                        onStopService = { stopFaceNaviService() },
+                        isServiceRunning = isServiceRunning,
+                        isCalibrated = isCalibrated,
+                        onStartCalibrationCamera = { startCalibrationCamera() },
+                        onStopCalibrationCamera = { stopCalibrationCamera() }
+                    )
+                }
             }
         }
     }

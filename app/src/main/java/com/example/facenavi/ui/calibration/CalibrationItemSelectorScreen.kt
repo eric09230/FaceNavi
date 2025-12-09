@@ -48,7 +48,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.facenavi.domain.model.CalibrationItem
 import com.example.facenavi.domain.model.GestureCategory
 import com.example.facenavi.ui.components.GlassCard
-import com.example.facenavi.ui.theme.TechTheme
+import androidx.compose.material3.MaterialTheme
+import com.example.facenavi.ui.theme.IOSColors
 
 /**
  * 手動選擇校正項目畫面
@@ -79,7 +80,7 @@ fun CalibrationItemSelectorScreen(
                 title = {
                     Text(
                         text = "選擇校正項目",
-                        color = TechTheme.TextPrimary
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 },
                 navigationIcon = {
@@ -87,7 +88,7 @@ fun CalibrationItemSelectorScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "返回",
-                            tint = TechTheme.TextPrimary
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 },
@@ -100,7 +101,7 @@ fun CalibrationItemSelectorScreen(
                         },
                         enabled = selectedItems.isNotEmpty() || includeBaseline,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = TechTheme.AccentBlue
+                            containerColor = IOSColors.Blue
                         ),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.padding(end = 8.dp)
@@ -109,11 +110,11 @@ fun CalibrationItemSelectorScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = TechTheme.Background
+                    containerColor = MaterialTheme.colorScheme.background
                 )
             )
         },
-        containerColor = TechTheme.Background
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -126,7 +127,7 @@ fun CalibrationItemSelectorScreen(
                 Text(
                     text = "點選需要重新校正的項目",
                     fontSize = 14.sp,
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
             }
@@ -145,8 +146,8 @@ fun CalibrationItemSelectorScreen(
                             checked = includeBaseline,
                             onCheckedChange = { includeBaseline = it },
                             colors = CheckboxDefaults.colors(
-                                checkedColor = TechTheme.AccentBlue,
-                                uncheckedColor = TechTheme.TextSecondary
+                                checkedColor = IOSColors.Blue,
+                                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -158,26 +159,26 @@ fun CalibrationItemSelectorScreen(
                                     text = "放鬆狀態（基準值）",
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = TechTheme.TextPrimary
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(4.dp))
-                                        .background(TechTheme.AccentGreen.copy(alpha = 0.2f))
+                                        .background(IOSColors.Green.copy(alpha = 0.2f))
                                         .padding(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
                                     Text(
                                         text = "建議",
                                         fontSize = 10.sp,
-                                        color = TechTheme.AccentGreen
+                                        color = IOSColors.Green
                                     )
                                 }
                             }
                             Text(
                                 text = "重新採集放鬆狀態數值",
                                 fontSize = 13.sp,
-                                color = TechTheme.TextSecondary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -191,7 +192,7 @@ fun CalibrationItemSelectorScreen(
                         text = getCategoryDisplayName(category),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
                     )
                 }
@@ -224,8 +225,8 @@ fun CalibrationItemSelectorScreen(
                                     }
                                 },
                                 colors = CheckboxDefaults.colors(
-                                    checkedColor = TechTheme.AccentBlue,
-                                    uncheckedColor = TechTheme.TextSecondary
+                                    checkedColor = IOSColors.Blue,
+                                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
 
@@ -235,19 +236,19 @@ fun CalibrationItemSelectorScreen(
                                 Text(
                                     text = item.displayName,
                                     fontSize = 15.sp,
-                                    color = TechTheme.TextPrimary
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 if (existingResult != null && !existingResult.isSkipped) {
                                     Text(
                                         text = "目前閾值: ${String.format("%.2f", existingResult.calculatedThreshold)}",
                                         fontSize = 12.sp,
-                                        color = TechTheme.TextSecondary
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 } else if (existingResult?.isSkipped == true) {
                                     Text(
                                         text = "已跳過",
                                         fontSize = 12.sp,
-                                        color = TechTheme.AccentYellow
+                                        color = IOSColors.Yellow
                                     )
                                 }
                             }
@@ -256,7 +257,7 @@ fun CalibrationItemSelectorScreen(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = "已校正",
-                                    tint = TechTheme.AccentGreen,
+                                    tint = IOSColors.Green,
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -278,7 +279,7 @@ fun CalibrationItemSelectorScreen(
                         text = "已選擇: ${selectedItems.size} 項" +
                                 if (includeBaseline) " + 放鬆狀態" else "",
                         fontSize = 14.sp,
-                        color = TechTheme.TextSecondary
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 

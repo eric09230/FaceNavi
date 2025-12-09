@@ -24,7 +24,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.facenavi.domain.model.FaceGesture
 import com.example.facenavi.ui.components.GlassCard
 import com.example.facenavi.ui.components.SectionTitle
-import com.example.facenavi.ui.theme.TechTheme
+import com.example.facenavi.ui.theme.IOSColors
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -54,13 +54,13 @@ fun GestureTestScreen(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "返回",
-                    tint = TechTheme.TextPrimary
+                    tint = MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "手勢測試",
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 34.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.5).sp
@@ -72,7 +72,7 @@ fun GestureTestScreen(
         // 說明文字
         Text(
             text = "即時檢視臉部表情數值與觸發的手勢",
-            color = TechTheme.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontSize = 14.sp
         )
 
@@ -113,7 +113,7 @@ fun GestureTestScreen(
                 Icon(
                     imageVector = Icons.Default.Delete,
                     contentDescription = "清除歷史",
-                    tint = TechTheme.TextSecondary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -126,7 +126,7 @@ fun GestureTestScreen(
                 item {
                     Text(
                         text = "尚無觸發記錄，請做出手勢",
-                        color = TechTheme.TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(vertical = 16.dp)
                     )
@@ -144,9 +144,9 @@ fun GestureTestScreen(
 private fun CurrentGestureIndicator(gesture: FaceGesture) {
     val backgroundColor by animateColorAsState(
         targetValue = if (gesture != FaceGesture.NONE) {
-            TechTheme.AccentGreen.copy(alpha = 0.2f)
+            IOSColors.Green.copy(alpha = 0.2f)
         } else {
-            TechTheme.CardBackground
+            MaterialTheme.colorScheme.surface
         },
         animationSpec = tween(300),
         label = "backgroundColor"
@@ -154,7 +154,7 @@ private fun CurrentGestureIndicator(gesture: FaceGesture) {
 
     val borderColor by animateColorAsState(
         targetValue = if (gesture != FaceGesture.NONE) {
-            TechTheme.AccentGreen
+            IOSColors.Green
         } else {
             Color.Gray.copy(alpha = 0.3f)
         },
@@ -176,13 +176,13 @@ private fun CurrentGestureIndicator(gesture: FaceGesture) {
         ) {
             Text(
                 text = "當前手勢",
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = gesture.displayName,
-                color = if (gesture != FaceGesture.NONE) TechTheme.AccentGreen else TechTheme.TextPrimary,
+                color = if (gesture != FaceGesture.NONE) IOSColors.Green else MaterialTheme.colorScheme.onSurface,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -190,7 +190,7 @@ private fun CurrentGestureIndicator(gesture: FaceGesture) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = gesture.description,
-                    color = TechTheme.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = 14.sp
                 )
             }
@@ -208,9 +208,9 @@ private fun BlendshapeBar(name: String, value: Float) {
 
     val displayName = getBlendshapeDisplayName(name)
     val barColor = when {
-        animatedValue > 0.7f -> TechTheme.AccentGreen
-        animatedValue > 0.4f -> TechTheme.AccentYellow
-        else -> TechTheme.AccentBlue.copy(alpha = 0.6f)
+        animatedValue > 0.7f -> IOSColors.Green
+        animatedValue > 0.4f -> IOSColors.Yellow
+        else -> IOSColors.Blue.copy(alpha = 0.6f)
     }
 
     Column {
@@ -220,12 +220,12 @@ private fun BlendshapeBar(name: String, value: Float) {
         ) {
             Text(
                 text = displayName,
-                color = TechTheme.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 12.sp
             )
             Text(
                 text = "%.2f".format(animatedValue),
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp
             )
         }
@@ -264,7 +264,7 @@ private fun GestureHistoryItem(item: GestureTestViewModel.GestureHistoryItem) {
             // 時間
             Text(
                 text = timeFormat.format(Date(item.timestamp)),
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp
             )
 
@@ -274,7 +274,7 @@ private fun GestureHistoryItem(item: GestureTestViewModel.GestureHistoryItem) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.gesture.displayName,
-                    color = TechTheme.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -283,7 +283,7 @@ private fun GestureHistoryItem(item: GestureTestViewModel.GestureHistoryItem) {
             // 箭頭
             Text(
                 text = "→",
-                color = TechTheme.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 14.sp
             )
 
@@ -294,9 +294,9 @@ private fun GestureHistoryItem(item: GestureTestViewModel.GestureHistoryItem) {
                 Text(
                     text = item.action.displayName,
                     color = if (item.action != com.example.facenavi.domain.model.SystemAction.NONE) {
-                        TechTheme.AccentBlue
+                        IOSColors.Blue
                     } else {
-                        TechTheme.TextSecondary
+                        MaterialTheme.colorScheme.onSurfaceVariant
                     },
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
