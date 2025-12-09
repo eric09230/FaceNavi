@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FaceNavi</string>
+    <string name="accessibility_service_description">允許 FaceNavi 透過臉部動作控制螢幕游標和執行點擊操作。此服務需要無障礙權限才能模擬觸控手勢。</string>
+</resources>

@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl:*)",
+      "Bash(./gradlew tasks:*)",
+      "Bash(./gradlew build)",
+      "Bash(where:*)",
+      "Bash(export JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\")",
+      "Bash(./gradlew installDebug:*)",
+      "Bash(adb shell am start:*)",
+      "Bash(adb logcat:*)",
+      "Bash(dir /s /b \"C:\\Users\\eric9\\AndroidStudioProjects\\FaceNavi\\app\\src\\main\\java\\com\\example\\facenavi\\*.kt\")",
+      "Bash(dir /s /b /ad \"C:\\Users\\eric9\\AndroidStudioProjects\\FaceNavi\\app\\src\\main\\java\\com\\example\\facenavi\")",
+      "Bash(echo:*)",
+      "Bash(adb devices:*)",
+      "Bash(scrcpy:*)",
+      "Bash(adb shell am:*)",
+      "Bash(adb shell:*)",
+      "WebSearch",
+      "WebFetch(domain:stackoverflow.com)",
+      "WebFetch(domain:github.com)",
+      "Bash(timeout 10 adb logcat:*)",
+      "Bash(xargs ls:*)",
+      "WebFetch(domain:developers.google.com)",
+      "WebFetch(domain:ai.google.dev)",
+      "Bash(./gradlew assembleDebug:*)",
+      "Bash(adb install:*)",
+      "Bash(timeout 30 adb logcat:*)",
+      "WebFetch(domain:www.gamedeveloper.com)",
+      "WebFetch(domain:www.dexerto.com)",
+      "WebFetch(domain:medium.com)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
