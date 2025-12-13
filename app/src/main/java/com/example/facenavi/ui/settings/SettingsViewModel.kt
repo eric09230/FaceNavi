@@ -834,4 +834,15 @@ class SettingsViewModel @Inject constructor(
             _toastMessage.value = "已重置為預設值"
         }
     }
+
+    // ==================== 影片播放設定 ====================
+
+    /**
+     * 更新影片播放時自動隱藏游標開關
+     */
+    fun updateVideoAutoHideCursorEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.updateVideoAutoHideCursorEnabled(enabled)
+        }
+    }
 }

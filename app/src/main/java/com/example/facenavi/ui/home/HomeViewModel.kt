@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.facenavi.core.cursor.CursorController
 import com.example.facenavi.data.repository.SettingsRepository
 import com.example.facenavi.domain.model.CalibrationData
+import com.example.facenavi.service.OverlayService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -34,6 +35,12 @@ class HomeViewModel @Inject constructor(
         )
 
     /**
+     * Cursor enabled state - controls whether cursor is visible and tracking
+     * Separate from service running state, allows gesture-only mode
+     */
+    val isCursorEnabled: StateFlow<Boolean> = OverlayService.cursorEnabledFlow
+
+    /**
      * Toast message for user feedback
      */
     private val _toastMessage = MutableStateFlow<String?>(null)
@@ -44,6 +51,15 @@ class HomeViewModel @Inject constructor(
     }
 
     /**
+     * Toggle cursor visibility.
+     * When disabled, gestures still work but cursor is hidden.
+     */
+    fun toggleCursor(enabled: Boolean) {
+        OverlayService.cursorEnabledFlow.value = enabled
+        _toastMessage.value = if (enabled) "游標已開啟" else "游標已關閉（手勢仍可使用）"
+    }
+
+    /**
      * Recenter the cursor to the current head position.
      * This sets the current head pose as the new center point.
      */
@@ -51,4 +67,37 @@ class HomeViewModel @Inject constructor(
         cursorController.recenterToCurrentPose()
         _toastMessage.value = "已重設中心點"
     }
+
+    // ============ 診斷模式 ============
+
+    /**
+     * 診斷模式狀態
+     */
+    private val _diagnosticMode = MutableStateFlow(false)
+    val diagnosticMode: StateFlow<Boolean> = _diagnosticMode.asStateFlow()
+
+    /**
+     * 切換診斷模式
+     * 啟用後，會在 logcat 輸出詳細的游標追蹤數據
+     *
+     * 使用方式:
+     * 1. 啟用診斷模式
+     * 2. adb logcat | grep "診斷"
+     * 3. 觀察原始數據跳動量、當前所在區域等資訊
+     */
+    fun toggleDiagnosticMode() {
+        val newValue = !_diagnosticMode.value
+        _diagnosticMode.value = newValue
+        cursorController.setDiagnosticMode(newValue)
+        _toastMessage.value = if (newValue) {
+            "診斷模式已啟用\n請用 adb logcat 查看「診斷」標籤"
+        } else {
+            "診斷模式已停用"
+        }
+    }
+
+    /**
+     * 檢查診斷模式是否啟用
+     */
+    fun isDiagnosticModeEnabled(): Boolean = _diagnosticMode.value
 }

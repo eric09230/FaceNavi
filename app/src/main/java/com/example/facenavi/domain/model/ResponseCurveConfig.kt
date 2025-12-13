@@ -50,8 +50,9 @@ data class ResponseCurveConfig(
      * 精準區靈敏度倍率 (0.2 ~ 1.0)
      * 在精準區內，輸出 = 輸入 × precisionSensitivity
      * 較低的值 = 更精準但更慢
+     * 原本 0.4 太低，精準區幾乎不動，改成 0.7
      */
-    val precisionSensitivity: Float = 0.4f,
+    val precisionSensitivity: Float = 0.7f,
 
     // ============ Zone 3: 快速移動區 ============
     /**

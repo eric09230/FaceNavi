@@ -63,6 +63,16 @@
             android:exported="false"
             android:foregroundServiceType="camera" />
 
+        <!-- 通知監聽服務 (用於 MediaSession 存取) -->
+        <service
+            android:name=".service.FaceNaviNotificationListenerService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <!-- 電話狀態監聽器 -->
         <receiver
             android:name=".service.receiver.PhoneStateReceiver"

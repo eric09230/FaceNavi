@@ -168,6 +168,9 @@ class SettingsRepository @Inject constructor(
         val VELOCITY_EDGE_RESET_ENABLED = booleanPreferencesKey("velocity_edge_reset_enabled")
         val VELOCITY_EDGE_THRESHOLD_PX = floatPreferencesKey("velocity_edge_threshold_px")
         val VELOCITY_EDGE_RESET_DELAY_MS = longPreferencesKey("velocity_edge_reset_delay_ms")
+
+        // 影片播放自動隱藏游標
+        val VIDEO_AUTO_HIDE_CURSOR_ENABLED = booleanPreferencesKey("video_auto_hide_cursor_enabled")
     }
 
     val settingsFlow: Flow<UserSettings> = context.dataStore.data
@@ -246,7 +249,9 @@ class SettingsRepository @Inject constructor(
                 velocityAccelerationMaxTimeMs = preferences[PreferencesKeys.VELOCITY_ACCELERATION_MAX_TIME_MS] ?: 3000L,
                 velocityEdgeResetEnabled = preferences[PreferencesKeys.VELOCITY_EDGE_RESET_ENABLED] ?: true,
                 velocityEdgeThresholdPx = preferences[PreferencesKeys.VELOCITY_EDGE_THRESHOLD_PX] ?: 5f,
-                velocityEdgeResetDelayMs = preferences[PreferencesKeys.VELOCITY_EDGE_RESET_DELAY_MS] ?: 3000L
+                velocityEdgeResetDelayMs = preferences[PreferencesKeys.VELOCITY_EDGE_RESET_DELAY_MS] ?: 3000L,
+                // 影片播放自動隱藏游標
+                videoAutoHideCursorEnabled = preferences[PreferencesKeys.VIDEO_AUTO_HIDE_CURSOR_ENABLED] ?: false
             )
         }
 
@@ -348,6 +353,8 @@ class SettingsRepository @Inject constructor(
             preferences[PreferencesKeys.VELOCITY_EDGE_RESET_ENABLED] = settings.velocityEdgeResetEnabled
             preferences[PreferencesKeys.VELOCITY_EDGE_THRESHOLD_PX] = settings.velocityEdgeThresholdPx
             preferences[PreferencesKeys.VELOCITY_EDGE_RESET_DELAY_MS] = settings.velocityEdgeResetDelayMs
+            // 影片播放自動隱藏游標
+            preferences[PreferencesKeys.VIDEO_AUTO_HIDE_CURSOR_ENABLED] = settings.videoAutoHideCursorEnabled
         }
     }
 
@@ -1221,6 +1228,17 @@ class SettingsRepository @Inject constructor(
                 VelocityControlConfig.EDGE_RESET_DELAY_MIN,
                 VelocityControlConfig.EDGE_RESET_DELAY_MAX
             )
+        }
+    }
+
+    // ============ 影片播放自動隱藏游標 ============
+
+    /**
+     * 更新影片播放時自動隱藏游標開關
+     */
+    suspend fun updateVideoAutoHideCursorEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.VIDEO_AUTO_HIDE_CURSOR_ENABLED] = enabled
         }
     }
 }

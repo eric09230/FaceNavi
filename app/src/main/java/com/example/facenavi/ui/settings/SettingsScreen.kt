@@ -16,9 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.sp
+import android.content.Intent
+import android.provider.Settings
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.facenavi.domain.model.CalibrationData
+import com.example.facenavi.service.FaceNaviNotificationListenerService
 import com.example.facenavi.domain.model.CameraFpsMode
 import com.example.facenavi.ui.components.ios.SettingsGroup
 import com.example.facenavi.ui.components.ios.SettingsNavigationRow
@@ -27,6 +31,8 @@ import com.example.facenavi.ui.components.ios.SettingsSliderRow
 import com.example.facenavi.ui.components.ios.SettingsSwitchRow
 import com.example.facenavi.ui.theme.IOSColors
 import com.example.facenavi.ui.theme.FaceNaviTheme
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlinx.coroutines.delay
 
 /**
@@ -48,6 +54,17 @@ fun SettingsScreen(
     val calibration by viewModel.calibration.collectAsState()
     val hasCustomProfile by viewModel.hasCustomProfile.collectAsState()
     val toastMessage by viewModel.toastMessage.collectAsState()
+    val context = LocalContext.current
+
+    // 檢查 NotificationListener 權限狀態
+    var hasNotificationListenerPermission by remember {
+        mutableStateOf(FaceNaviNotificationListenerService.isEnabled(context))
+    }
+
+    // 當從系統設定返回時，重新檢查權限狀態
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        hasNotificationListenerPermission = FaceNaviNotificationListenerService.isEnabled(context)
+    }
 
     // Auto-dismiss toast
     LaunchedEffect(toastMessage) {
@@ -301,6 +318,63 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 SettingsGroup {
                     DiscreteNavigationSection(viewModel = viewModel)
+                }
+            }
+
+            // Video Auto-Hide Cursor
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                SettingsGroup {
+                    SettingsSwitchRow(
+                        title = "影片自動隱藏游標",
+                        subtitle = "全螢幕播放影片時自動隱藏",
+                        checked = settings.videoAutoHideCursorEnabled && hasNotificationListenerPermission,
+                        onCheckedChange = { enabled ->
+                            if (hasNotificationListenerPermission) {
+                                viewModel.updateVideoAutoHideCursorEnabled(enabled)
+                            } else {
+                                // 開啟通知存取設定頁面
+                                val intent = Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                                context.startActivity(intent)
+                            }
+                        },
+                        showDivider = !hasNotificationListenerPermission && settings.videoAutoHideCursorEnabled
+                    )
+
+                    // 權限提示
+                    AnimatedVisibility(
+                        visible = !hasNotificationListenerPermission && settings.videoAutoHideCursorEnabled,
+                        enter = expandVertically(),
+                        exit = shrinkVertically()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                        ) {
+                            Text(
+                                text = "需要通知存取權限",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = IOSColors.Orange
+                            )
+                            Text(
+                                text = "用於偵測影片播放狀態",
+                                fontSize = 12.sp,
+                                color = IOSColors.Orange.copy(alpha = 0.8f),
+                                modifier = Modifier.padding(top = 2.dp)
+                            )
+                            TextButton(
+                                onClick = {
+                                    val intent = Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                                    context.startActivity(intent)
+                                },
+                                modifier = Modifier.padding(top = 4.dp)
+                            ) {
+                                Text("前往設定", color = IOSColors.Blue)
+                            }
+                        }
+                    }
                 }
             }
 

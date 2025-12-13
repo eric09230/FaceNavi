@@ -28,7 +28,12 @@
       "Bash(timeout 30 adb logcat:*)",
       "WebFetch(domain:www.gamedeveloper.com)",
       "WebFetch(domain:www.dexerto.com)",
-      "WebFetch(domain:medium.com)"
+      "WebFetch(domain:medium.com)",
+      "Bash(git commit:*)",
+      "Bash(git branch:*)",
+      "Bash(git push:*)",
+      "Bash(git reset:*)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []

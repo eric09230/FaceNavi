@@ -1,8 +1,11 @@
 package com.example.facenavi.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,13 +13,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,9 +39,22 @@ fun GestureTestScreen(
     onNavigateBack: () -> Unit,
     viewModel: GestureTestViewModel = hiltViewModel()
 ) {
-    val blendshapes by viewModel.blendshapes.collectAsState()
+    val sortedBlendshapes by viewModel.sortedBlendshapes.collectAsState()
     val currentGesture by viewModel.currentGesture.collectAsState()
+    val detectedGestures by viewModel.detectedGestures.collectAsState()
     val recentGestures by viewModel.recentGestures.collectAsState()
+    val hasData by viewModel.hasData.collectAsState()
+    val isTestCameraRunning by viewModel.isTestCameraRunning.collectAsState()
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val triggerThreshold = viewModel.triggerThreshold
+
+    // 離開畫面時停止測試相機
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.stopTestCamera()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -76,26 +95,136 @@ fun GestureTestScreen(
             fontSize = 14.sp
         )
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 沒有數據時顯示啟動相機按鈕
+        AnimatedVisibility(
+            visible = !hasData,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            GlassCard(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = if (isTestCameraRunning) "正在等待臉部數據..." else "未偵測到臉部數據",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = if (isTestCameraRunning)
+                            "請將臉部對準相機"
+                        else
+                            "請先啟動臉部追蹤，或點擊下方按鈕獨立啟動測試相機",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        fontSize = 12.sp
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Button(
+                        onClick = {
+                            if (isTestCameraRunning) {
+                                viewModel.stopTestCamera()
+                            } else {
+                                viewModel.startTestCamera(lifecycleOwner)
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isTestCameraRunning) IOSColors.Red else IOSColors.Blue
+                        )
+                    ) {
+                        Icon(
+                            imageVector = if (isTestCameraRunning) Icons.Default.Close else Icons.Default.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(if (isTestCameraRunning) "停止測試相機" else "啟動測試相機")
+                    }
+                }
+            }
+        }
+
+        // 測試相機運行指示器
+        AnimatedVisibility(
+            visible = isTestCameraRunning && hasData,
+            enter = fadeIn(),
+            exit = fadeOut()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(IOSColors.Green)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "測試相機運行中",
+                        color = IOSColors.Green,
+                        fontSize = 12.sp
+                    )
+                }
+                TextButton(
+                    onClick = { viewModel.stopTestCamera() }
+                ) {
+                    Text("停止", color = IOSColors.Red, fontSize = 12.sp)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // 當前手勢指示器（顯示所有偵測到的手勢）
+        CurrentGesturesIndicator(
+            primaryGesture = currentGesture,
+            allGestures = detectedGestures
+        )
+
         Spacer(modifier = Modifier.height(24.dp))
 
-        // 當前手勢指示器
-        CurrentGestureIndicator(gesture = currentGesture)
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Blendshapes 數值
-        SectionTitle("表情數值")
+        // Blendshapes 數值（按可信度排序）
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            SectionTitle("表情數值（按強度排序）")
+            Text(
+                text = "閾值: %.2f".format(triggerThreshold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp
+            )
+        }
 
         GlassCard(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(0.5f)
         ) {
-            Column(
+            LazyColumn(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                viewModel.getKeyBlendshapes().forEach { name ->
-                    val value = blendshapes[name] ?: 0f
-                    BlendshapeBar(name = name, value = value)
+                items(sortedBlendshapes) { (name, value) ->
+                    BlendshapeBar(
+                        name = name,
+                        value = value,
+                        threshold = triggerThreshold
+                    )
                 }
             }
         }
@@ -119,7 +248,7 @@ fun GestureTestScreen(
         }
 
         LazyColumn(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(0.5f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             if (recentGestures.isEmpty()) {
@@ -140,10 +269,18 @@ fun GestureTestScreen(
     }
 }
 
+/**
+ * 當前手勢指示器 - 顯示所有同時偵測到的手勢
+ */
 @Composable
-private fun CurrentGestureIndicator(gesture: FaceGesture) {
+private fun CurrentGesturesIndicator(
+    primaryGesture: FaceGesture,
+    allGestures: Set<FaceGesture>
+) {
+    val hasGestures = allGestures.isNotEmpty() && allGestures.any { it != FaceGesture.NONE }
+
     val backgroundColor by animateColorAsState(
-        targetValue = if (gesture != FaceGesture.NONE) {
+        targetValue = if (hasGestures) {
             IOSColors.Green.copy(alpha = 0.2f)
         } else {
             MaterialTheme.colorScheme.surface
@@ -153,7 +290,7 @@ private fun CurrentGestureIndicator(gesture: FaceGesture) {
     )
 
     val borderColor by animateColorAsState(
-        targetValue = if (gesture != FaceGesture.NONE) {
+        targetValue = if (hasGestures) {
             IOSColors.Green
         } else {
             Color.Gray.copy(alpha = 0.3f)
@@ -171,27 +308,68 @@ private fun CurrentGestureIndicator(gesture: FaceGesture) {
         )
     ) {
         Column(
-            modifier = Modifier.padding(24.dp),
+            modifier = Modifier.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "當前手勢",
+                text = if (allGestures.size > 1) "偵測到的手勢 (${allGestures.size})" else "當前手勢",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 12.sp
             )
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = gesture.displayName,
-                color = if (gesture != FaceGesture.NONE) IOSColors.Green else MaterialTheme.colorScheme.onSurface,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
-            if (gesture != FaceGesture.NONE) {
+
+            if (hasGestures) {
+                // 主要手勢（較大顯示）
+                Text(
+                    text = primaryGesture.displayName,
+                    color = IOSColors.Green,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold
+                )
+
+                // 其他同時觸發的手勢
+                val otherGestures = allGestures.filter { it != primaryGesture && it != FaceGesture.NONE }
+                if (otherGestures.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "同時觸發:",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontSize = 11.sp
+                        )
+                        otherGestures.forEach { gesture ->
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = IOSColors.Blue.copy(alpha = 0.2f)
+                            ) {
+                                Text(
+                                    text = gesture.displayName,
+                                    color = IOSColors.Blue,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = gesture.description,
+                    text = primaryGesture.description,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 14.sp
+                    fontSize = 12.sp
+                )
+            } else {
+                Text(
+                    text = "無",
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -199,7 +377,11 @@ private fun CurrentGestureIndicator(gesture: FaceGesture) {
 }
 
 @Composable
-private fun BlendshapeBar(name: String, value: Float) {
+private fun BlendshapeBar(
+    name: String,
+    value: Float,
+    threshold: Float = 0.5f
+) {
     val animatedValue by animateFloatAsState(
         targetValue = value.coerceIn(0f, 1f),
         animationSpec = tween(100),
@@ -207,26 +389,43 @@ private fun BlendshapeBar(name: String, value: Float) {
     )
 
     val displayName = getBlendshapeDisplayName(name)
+    val isTriggered = animatedValue >= threshold
+
     val barColor = when {
-        animatedValue > 0.7f -> IOSColors.Green
-        animatedValue > 0.4f -> IOSColors.Yellow
+        isTriggered -> IOSColors.Green
+        animatedValue > threshold * 0.7f -> IOSColors.Yellow
         else -> IOSColors.Blue.copy(alpha = 0.6f)
     }
 
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = displayName,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 12.sp
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // 觸發指示圓點
+                if (isTriggered) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(IOSColors.Green)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+                Text(
+                    text = displayName,
+                    color = if (isTriggered) IOSColors.Green else MaterialTheme.colorScheme.onSurface,
+                    fontSize = 12.sp,
+                    fontWeight = if (isTriggered) FontWeight.Bold else FontWeight.Normal
+                )
+            }
             Text(
                 text = "%.2f".format(animatedValue),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 12.sp
+                color = if (isTriggered) IOSColors.Green else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 12.sp,
+                fontWeight = if (isTriggered) FontWeight.Bold else FontWeight.Normal
             )
         }
         Spacer(modifier = Modifier.height(4.dp))
@@ -237,6 +436,7 @@ private fun BlendshapeBar(name: String, value: Float) {
                 .clip(RoundedCornerShape(4.dp))
                 .background(Color.Gray.copy(alpha = 0.2f))
         ) {
+            // 數值條
             Box(
                 modifier = Modifier
                     .fillMaxWidth(animatedValue)
@@ -244,6 +444,20 @@ private fun BlendshapeBar(name: String, value: Float) {
                     .clip(RoundedCornerShape(4.dp))
                     .background(barColor)
             )
+            // 閾值指示線（用 fillMaxWidth(threshold) 定位）
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(threshold)
+                    .fillMaxHeight(),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(2.dp)
+                        .fillMaxHeight()
+                        .background(Color.White.copy(alpha = 0.7f))
+                )
+            }
         }
     }
 }
@@ -308,19 +522,36 @@ private fun GestureHistoryItem(item: GestureTestViewModel.GestureHistoryItem) {
 
 private fun getBlendshapeDisplayName(name: String): String {
     return when (name) {
+        // 眼睛眨眼
         "eyeBlinkLeft" -> "左眼眨眼"
         "eyeBlinkRight" -> "右眼眨眼"
+        // 眼睛方向
+        "eyeLookUpLeft" -> "左眼看上"
+        "eyeLookUpRight" -> "右眼看上"
+        "eyeLookDownLeft" -> "左眼看下"
+        "eyeLookDownRight" -> "右眼看下"
+        "eyeLookInLeft" -> "左眼看內"
+        "eyeLookInRight" -> "右眼看內"
+        "eyeLookOutLeft" -> "左眼看外"
+        "eyeLookOutRight" -> "右眼看外"
+        "eyeSquintLeft" -> "左眼瞇眼"
+        "eyeSquintRight" -> "右眼瞇眼"
+        "eyeWideLeft" -> "左眼睜大"
+        "eyeWideRight" -> "右眼睜大"
+        // 嘴巴
         "jawOpen" -> "張嘴"
         "mouthSmileLeft" -> "左嘴角上揚"
         "mouthSmileRight" -> "右嘴角上揚"
-        "cheekPuff" -> "鼓腮"
         "mouthPucker" -> "嘟嘴"
         "mouthLeft" -> "嘴巴往左"
         "mouthRight" -> "嘴巴往右"
+        // 眉毛
         "browOuterUpLeft" -> "左眉上揚"
         "browOuterUpRight" -> "右眉上揚"
-        "eyeWideLeft" -> "左眼睜大"
-        "eyeWideRight" -> "右眼睜大"
+        // 其他
+        "cheekPuff" -> "鼓腮"
+        "noseSneerLeft" -> "左側皺鼻"
+        "noseSneerRight" -> "右側皺鼻"
         else -> name
     }
 }

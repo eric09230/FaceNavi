@@ -100,7 +100,10 @@ data class UserSettings(
     // ============ Blendshape 平滑設定 ============
     val blendshapeSmoothingEnabled: Boolean = true,     // 啟用 Blendshape 平滑
     val blendshapeMinCutoff: Float = 1.0f,              // 最小截止頻率 (0.5~2.0)
-    val blendshapeBeta: Float = 0.5f                    // 速度係數 (0.0~1.0)
+    val blendshapeBeta: Float = 0.5f,                   // 速度係數 (0.0~1.0)
+
+    // ============ 影片播放自動隱藏游標 ============
+    val videoAutoHideCursorEnabled: Boolean = false     // 全螢幕播放影片時自動隱藏游標
 ) {
     /**
      * 轉換為 ResponseCurveConfig

@@ -68,7 +68,7 @@ MediaPipeFaceDetector → FaceData (landmarks, headPose, blendshapes)
 | **Gesture** | Blink/mouth detection → system actions | `core/gesture/GestureProcessor.kt`, `BlendshapeFilter.kt` |
 | **Dwell** | Hover-to-click functionality | `core/dwell/DwellDetector.kt` |
 | **Service** | Overlay rendering + system actions | `service/OverlayService.kt`, `FaceNaviAccessibilityService.kt` |
-| **UI** | Jetpack Compose screens | `ui/permission/`, `ui/dashboard/`, `ui/settings/`, `ui/calibration/` |
+| **UI** | Jetpack Compose screens | `ui/permission/`, `ui/home/`, `ui/settings/`, `ui/calibration/` |
 
 ### Data Flow
 
@@ -239,8 +239,33 @@ iOS-style dark theme with glassmorphism. Colors defined in `ui/theme/Color.kt`:
 
 ## Navigation Flow
 
-`PermissionScreen` → `DashboardScreen` → `SettingsScreen`
-                                     → `CalibrationScreen` (manual 5-point or auto 20-sec)
+`PermissionScreen` → `HomeScreen` → `SettingsScreen`
+                                 → `CalibrationScreen` (manual 5-point or auto 20-sec)
+                                 → `ExpressionCalibrationScreen`
+
+## Control Modes (HomeScreen)
+
+HomeScreen provides two independent toggles for flexible control:
+
+| Toggle | Controls | Description |
+|--------|----------|-------------|
+| **臉部追蹤** (Face Tracking) | `OverlayService` start/stop | Starts camera, face detection, and gesture processing |
+| **游標顯示** (Cursor Display) | `cursorEnabledFlow` | Shows/hides cursor without stopping gesture detection |
+
+**Operating Modes:**
+
+| Face Tracking | Cursor Display | Effect |
+|---------------|----------------|--------|
+| OFF | - | Fully stopped |
+| ON | ON | Full functionality (cursor + gestures) |
+| ON | OFF | **Gesture-only mode** - gestures work but cursor is hidden |
+
+This allows users to use gesture controls (e.g., media playback, navigation) without displaying the cursor on screen.
+
+**Key Files:**
+- `service/OverlayService.kt`: `cursorEnabledFlow` static flow controls cursor visibility
+- `ui/home/HomeScreen.kt`: Two-toggle UI
+- `ui/home/HomeViewModel.kt`: `toggleCursor()` method
 
 ## MediaPipe Configuration
 

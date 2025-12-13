@@ -32,6 +32,11 @@ class CursorController @Inject constructor(
     private var _currentMode = CursorControlMode.DEFAULT
     val currentMode: CursorControlMode get() = _currentMode
 
+    // ============ 診斷模式 ============
+    private var _diagnosticMode = false
+    val diagnosticMode: Boolean get() = _diagnosticMode
+    private var diagnosticFrameCount = 0
+
     // 策略實例（懶初始化）
     private val headPoseStrategy = HeadPoseOptimizedStrategy()
     private val landmarkStrategy = LandmarkDirectStrategy()
@@ -241,6 +246,8 @@ class CursorController @Inject constructor(
      * 頭部角度直接映射到游標位置
      */
     private fun processWithPositionControl(normalizedInput: NormalizedCursorInput, timestamp: Long) {
+        diagnosticFrameCount++
+
         // ============ 套用響應曲線 (三層 FPS 風格) ============
         val (curvedX, curvedY) = responseCurve.apply2D(
             normalizedInput.x,
@@ -268,6 +275,22 @@ class CursorController @Inject constructor(
         // 套用偏移補正
         rawX += calibrationData.offsetX * usableWidth
         rawY += calibrationData.offsetY * usableHeight
+
+        // ============ 診斷日誌（每 10 幀輸出一次）============
+        if (_diagnosticMode && diagnosticFrameCount % 10 == 0) {
+            val config = responseCurve.getConfig()
+            val inputMag = kotlin.math.sqrt(normalizedInput.x * normalizedInput.x + normalizedInput.y * normalizedInput.y)
+            val outputMag = kotlin.math.sqrt(curvedX * curvedX + curvedY * curvedY)
+            val zone = when {
+                inputMag <= config.deadZone -> "死區"
+                inputMag <= config.precisionThreshold -> "精準區"
+                else -> "快速區"
+            }
+            android.util.Log.d("FaceNavi", "ResponseCurve診斷 | " +
+                "輸入幅度=${String.format("%.3f", inputMag)} [$zone] | " +
+                "曲線後=${String.format("%.3f", outputMag)} | " +
+                "濾波前screen=(${String.format("%.0f", rawX)}, ${String.format("%.0f", rawY)})")
+        }
 
         android.util.Log.v("FaceNavi", "CursorController[Position/${currentStrategy.getModeName()}]: " +
             "normalized(${String.format("%.3f", normalizedInput.x)}, ${String.format("%.3f", normalizedInput.y)}) " +
@@ -560,6 +583,44 @@ class CursorController @Inject constructor(
     fun getDeadZone(): Float = responseCurve.getConfig().deadZone
 
     fun getScreenDimensions(): Pair<Int, Int> = screenWidth to screenHeight
+
+    // ============ 診斷模式相關方法 ============
+
+    /**
+     * 啟用/停用診斷模式
+     * 診斷模式會在 logcat 輸出詳細的數據流資訊，幫助找出問題根源
+     *
+     * 使用方式：
+     * 1. 啟用診斷模式
+     * 2. 在 logcat 過濾 "FaceNavi" 並搜尋 "診斷"
+     * 3. 觀察以下指標：
+     *    - HeadPose診斷：原始數據跳動量（Δyaw, Δpitch）
+     *    - ResponseCurve診斷：當前所在區域、輸入/輸出幅度
+     *    - 最終位置變化
+     *
+     * 診斷指標解讀：
+     * - Δyaw/Δpitch > 0.3° 且頻繁：原始數據抖動，需增加 averageFrameCount
+     * - 輸入在「精準區」但輸出變化大：精準區靈敏度可能太高
+     * - 輸入在「死區」但 cursor 還在動：死區太小
+     */
+    fun setDiagnosticMode(enabled: Boolean) {
+        _diagnosticMode = enabled
+        headPoseStrategy.diagnosticMode = enabled
+        diagnosticFrameCount = 0
+        android.util.Log.d("FaceNavi", "CursorController: 診斷模式 ${if (enabled) "已啟用" else "已停用"}")
+        if (enabled) {
+            val config = responseCurve.getConfig()
+            android.util.Log.d("FaceNavi", "當前設定 | " +
+                "HeadPose: maxAngle=${headPoseStrategy.maxEffectiveAngle}°, avgFrames=${headPoseStrategy.averageFrameCount} | " +
+                "ResponseCurve: deadZone=${config.deadZone}, precisionThreshold=${config.precisionThreshold}, " +
+                "precisionSens=${config.precisionSensitivity}, fastMax=${config.fastMaxSensitivity}")
+        }
+    }
+
+    /**
+     * 是否處於診斷模式
+     */
+    fun isDiagnosticMode(): Boolean = _diagnosticMode
 
     // ============ 速度控制模式相關方法 ============
 

@@ -32,7 +32,9 @@ class HeadPoseOptimizedStrategy : CursorControlStrategy {
     // ============ 配置參數 ============
 
     /** 有效角度範圍（度） - 超出此範圍的精度會降低 */
-    var maxEffectiveAngle = 15f
+    // 原本 15° 太小，用戶看手機時 pitch 經常 30-50°
+    // 增加到 25° 以提供更大的有效範圍
+    var maxEffectiveAngle = 25f
         private set
 
     /** 多幀平均的幀數 */
@@ -64,10 +66,27 @@ class HeadPoseOptimizedStrategy : CursorControlStrategy {
     private var centerYaw = 0f
     private var centerPitch = 0f
 
+    // ============ 診斷模式 ============
+    /** 啟用詳細診斷日誌 */
+    var diagnosticMode = false
+
+    // 追蹤原始數據的變化量（用於診斷）
+    private var lastRawYaw = 0f
+    private var lastRawPitch = 0f
+    private var frameCount = 0
+
     override fun processInput(faceData: FaceData): NormalizedCursorInput {
+        frameCount++
+
         // MediaPipe 輸出的 headPose 是弧度，需要轉換為度數
         val rawYaw = faceData.headPose.yaw * RAD_TO_DEG
         val rawPitch = faceData.headPose.pitch * RAD_TO_DEG
+
+        // ====== 診斷：原始數據跳動量 ======
+        val rawJitterYaw = kotlin.math.abs(rawYaw - lastRawYaw)
+        val rawJitterPitch = kotlin.math.abs(rawPitch - lastRawPitch)
+        lastRawYaw = rawYaw
+        lastRawPitch = rawPitch
 
         // ====== 步驟 1: 異常值過濾 ======
         val filteredYaw = filterOutlier(rawYaw, yawMean, yawStd, yawHistory.lastOrNull() ?: rawYaw)
@@ -87,6 +106,15 @@ class HeadPoseOptimizedStrategy : CursorControlStrategy {
         // Pitch: 正值(抬頭) -> 游標向上(負Y，但這裡輸出正規化值，後續處理會處理方向)
         val normalizedX = (offsetYaw / maxEffectiveAngle).coerceIn(-1f, 1f)
         val normalizedY = (-offsetPitch / maxEffectiveAngle).coerceIn(-1f, 1f)  // 反轉 pitch
+
+        // ====== 診斷日誌（每 10 幀輸出一次）======
+        if (diagnosticMode && frameCount % 10 == 0) {
+            android.util.Log.d("FaceNavi", "HeadPose診斷 | " +
+                "原始: yaw=${String.format("%+.2f", rawYaw)}° pitch=${String.format("%+.2f", rawPitch)}° | " +
+                "跳動: Δyaw=${String.format("%.3f", rawJitterYaw)}° Δpitch=${String.format("%.3f", rawJitterPitch)}° | " +
+                "平均後: yaw=${String.format("%+.2f", avgYaw)}° pitch=${String.format("%+.2f", avgPitch)}° | " +
+                "輸出: x=${String.format("%+.3f", normalizedX)} y=${String.format("%+.3f", normalizedY)}")
+        }
 
         return NormalizedCursorInput(normalizedX, normalizedY)
     }

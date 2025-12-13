@@ -52,7 +52,9 @@ fun CursorOverlay(
     calibrationModeFlow: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
     snappedTargetFlow: StateFlow<SnapTarget?> = kotlinx.coroutines.flow.MutableStateFlow(null),
     isSnappingFlow: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
-    shouldHideCursorFlow: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
+    shouldHideCursorFlow: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false),
+    cursorEnabledFlow: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(true),
+    videoAutoHideCursorFlow: StateFlow<Boolean> = kotlinx.coroutines.flow.MutableStateFlow(false)
 ) {
     val position by cursorPositionFlow.collectAsState()
     val dwellProgress by dwellProgressFlow.collectAsState()
@@ -62,9 +64,11 @@ fun CursorOverlay(
     val snappedTarget by snappedTargetFlow.collectAsState()
     val isSnapping by isSnappingFlow.collectAsState()
     val shouldHideCursor by shouldHideCursorFlow.collectAsState()
+    val isCursorEnabled by cursorEnabledFlow.collectAsState()
+    val isVideoAutoHide by videoAutoHideCursorFlow.collectAsState()
 
-    // 校準模式時隱藏游標
-    if (isCalibrationMode) {
+    // 校準模式、游標關閉、或影片自動隱藏時隱藏游標
+    if (isCalibrationMode || !isCursorEnabled || isVideoAutoHide) {
         return
     }
 

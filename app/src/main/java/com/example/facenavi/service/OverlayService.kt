@@ -26,6 +26,7 @@ import com.example.facenavi.core.dwell.DwellDetector
 import com.example.facenavi.core.dwell.DwellState
 import com.example.facenavi.core.gesture.EyeControlModeManager
 import com.example.facenavi.core.gesture.GestureProcessor
+import com.example.facenavi.core.playback.VideoPlaybackStateManager
 import com.example.facenavi.core.vision.FaceDetector
 import com.example.facenavi.data.repository.GestureMappingRepository
 import com.example.facenavi.data.repository.SettingsRepository
@@ -71,6 +72,7 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
     @Inject lateinit var eyeControlModeManager: EyeControlModeManager
     @Inject lateinit var actionExecutor: ActionExecutor
     @Inject lateinit var targetSnapper: TargetSnapper
+    @Inject lateinit var videoPlaybackStateManager: VideoPlaybackStateManager
 
     private lateinit var windowManager: WindowManager
     private var overlayView: ComposeView? = null
@@ -104,6 +106,9 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         /** 校準模式：true 時隱藏游標，避免使用者本能地想「移動游標對準校準點」 */
         val calibrationModeFlow = MutableStateFlow(false)
 
+        /** 游標顯示開關：false 時隱藏游標但保持手勢偵測運作 */
+        val cursorEnabledFlow = MutableStateFlow(true)
+
         /** 當前吸附的目標 (供 UI 顯示高亮用) */
         val snappedTargetFlow = MutableStateFlow<SnapTarget?>(null)
 
@@ -115,6 +120,9 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
 
         /** 是否處於離散導航模式 */
         val isInDiscreteModeFlow = MutableStateFlow(false)
+
+        /** 影片播放時自動隱藏游標 */
+        val videoAutoHideCursorFlow = MutableStateFlow(false)
 
         private const val CHANNEL_ID = "facenavi_overlay"
         private const val NOTIFICATION_ID = 1
@@ -255,8 +263,8 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
         serviceScope.launch {
             faceDetector.faceDataFlow.collect { faceData ->
                 faceData?.let {
-                    // Only process cursor if not paused and not executing combo action
-                    if (!isCursorPaused && !isComboExecuting) {
+                    // Only process cursor if enabled, not paused, and not executing combo action
+                    if (cursorEnabledFlow.value && !isCursorPaused && !isComboExecuting) {
                         cursorController.processFaceData(it)
 
                         // Process discrete navigation with head pose
@@ -271,6 +279,7 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                             }
                         }
                     }
+                    // Always process gestures (even when cursor is disabled)
                     gestureProcessor.processGesture(it)
                 }
             }
@@ -361,6 +370,24 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
             }
         }
 
+        // 啟動影片播放狀態管理器
+        videoPlaybackStateManager.start(serviceScope)
+
+        // 監聽影片播放自動隱藏游標設定
+        serviceScope.launch {
+            settingsRepository.settingsFlow.collect { settings ->
+                videoPlaybackStateManager.setEnabled(settings.videoAutoHideCursorEnabled)
+            }
+        }
+
+        // 訂閱影片播放狀態，自動隱藏/顯示游標
+        serviceScope.launch {
+            videoPlaybackStateManager.shouldAutoHideCursor.collect { shouldHide ->
+                videoAutoHideCursorFlow.value = shouldHide
+                android.util.Log.d("FaceNavi", "Video auto-hide cursor: $shouldHide")
+            }
+        }
+
         android.util.Log.d("FaceNavi", "OverlayService: Face tracking pipeline started")
     }
 
@@ -395,7 +422,9 @@ class OverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner {
                     calibrationModeFlow = calibrationModeFlow,
                     snappedTargetFlow = snappedTargetFlow,
                     isSnappingFlow = isSnappingFlow,
-                    shouldHideCursorFlow = shouldHideCursorFlow
+                    shouldHideCursorFlow = shouldHideCursorFlow,
+                    cursorEnabledFlow = cursorEnabledFlow,
+                    videoAutoHideCursorFlow = videoAutoHideCursorFlow
                 )
             }
         }

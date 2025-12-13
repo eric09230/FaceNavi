@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -43,6 +45,8 @@ fun HomeScreen(
 ) {
     val calibration by viewModel.calibration.collectAsState()
     val toastMessage by viewModel.toastMessage.collectAsState()
+    val isCursorEnabled by viewModel.isCursorEnabled.collectAsState()
+    val diagnosticMode by viewModel.diagnosticMode.collectAsState()
 
     // Auto-dismiss toast
     LaunchedEffect(toastMessage) {
@@ -94,49 +98,120 @@ fun HomeScreen(
         Spacer(modifier = Modifier.height(24.dp))
 
         // =============================================
-        // 2. Main Status Card (Big Toggle)
+        // 2. Control Cards (Service + Cursor)
         // =============================================
         Card(
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
-            shape = RoundedCornerShape(20.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Face,
-                    contentDescription = null,
-                    modifier = Modifier.size(60.dp),
-                    tint = if (isServiceRunning) IOSColors.Green else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = if (isServiceRunning) "游標控制：開啟" else "游標控制：關閉",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Switch(
-                    checked = isServiceRunning,
-                    onCheckedChange = { enabled ->
-                        if (enabled) onStartService() else onStopService()
-                    },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = IOSColors.Green,
-                        uncheckedThumbColor = Color.White,
-                        uncheckedTrackColor = Color.LightGray
+            Column {
+                // Service Toggle (Gesture Control)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Face,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = if (isServiceRunning) IOSColors.Green else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Column {
+                            Text(
+                                text = "臉部追蹤",
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (isServiceRunning) "手勢偵測運作中" else "已停止",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Switch(
+                        checked = isServiceRunning,
+                        onCheckedChange = { enabled ->
+                            if (enabled) onStartService() else onStopService()
+                        },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = IOSColors.Green,
+                            uncheckedThumbColor = Color.White,
+                            uncheckedTrackColor = Color.LightGray
+                        )
                     )
+                }
+
+                HorizontalDivider(
+                    color = FaceNaviTheme.extendedColors.divider,
+                    thickness = 0.5.dp,
+                    modifier = Modifier.padding(start = 64.dp)
                 )
+
+                // Cursor Toggle (only visible when service is running)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.LocationOn,
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                            tint = if (isServiceRunning && isCursorEnabled) IOSColors.Blue else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Column {
+                            Text(
+                                text = "游標顯示",
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (!isServiceRunning) "需先開啟臉部追蹤"
+                                       else if (isCursorEnabled) "游標可見"
+                                       else "僅手勢模式",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Switch(
+                        checked = isCursorEnabled,
+                        onCheckedChange = { enabled ->
+                            viewModel.toggleCursor(enabled)
+                        },
+                        enabled = isServiceRunning,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = IOSColors.Blue,
+                            uncheckedThumbColor = Color.White,
+                            uncheckedTrackColor = Color.LightGray,
+                            disabledCheckedThumbColor = Color.White.copy(alpha = 0.5f),
+                            disabledCheckedTrackColor = IOSColors.Blue.copy(alpha = 0.3f),
+                            disabledUncheckedThumbColor = Color.White.copy(alpha = 0.5f),
+                            disabledUncheckedTrackColor = Color.LightGray.copy(alpha = 0.3f)
+                        )
+                    )
+                }
             }
         }
 
@@ -231,6 +306,67 @@ fun HomeScreen(
             fontSize = 14.sp,
             modifier = Modifier.padding(horizontal = 4.dp)
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // =============================================
+        // 4. Developer Tools (Diagnostic Mode)
+        // =============================================
+        Card(
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Build,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp),
+                        tint = if (diagnosticMode) IOSColors.Orange else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Column {
+                        Text(
+                            text = "診斷模式",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = if (diagnosticMode) "輸出詳細日誌中..." else "排查游標問題",
+                            fontSize = 13.sp,
+                            color = if (diagnosticMode) IOSColors.Orange else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Switch(
+                    checked = diagnosticMode,
+                    onCheckedChange = { viewModel.toggleDiagnosticMode() },
+                    enabled = isServiceRunning,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = IOSColors.Orange,
+                        uncheckedThumbColor = Color.White,
+                        uncheckedTrackColor = Color.LightGray,
+                        disabledCheckedThumbColor = Color.White.copy(alpha = 0.5f),
+                        disabledCheckedTrackColor = IOSColors.Orange.copy(alpha = 0.3f),
+                        disabledUncheckedThumbColor = Color.White.copy(alpha = 0.5f),
+                        disabledUncheckedTrackColor = Color.LightGray.copy(alpha = 0.3f)
+                    )
+                )
+            }
+        }
 
         // Toast Message
         AnimatedVisibility(

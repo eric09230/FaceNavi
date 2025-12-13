@@ -10,12 +10,17 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.DisplayMetrics
 import android.util.Log
 import android.view.KeyEvent
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import com.example.facenavi.core.playback.FullscreenDetector
+import com.example.facenavi.di.PlaybackEntryPoint
 import com.example.facenavi.domain.model.SnapTarget
 import com.example.facenavi.domain.model.SystemAction
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +45,9 @@ class FaceNaviAccessibilityService : AccessibilityService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var volumeDownPressTime: Long = 0L
     private val handler = Handler(Looper.getMainLooper())
+
+    // 全螢幕偵測器 (透過 Hilt EntryPoint 獲取)
+    private var fullscreenDetector: FullscreenDetector? = null
 
     companion object {
         private const val TAG = "FaceNaviAccessibility"
@@ -82,6 +90,9 @@ class FaceNaviAccessibilityService : AccessibilityService() {
         super.onServiceConnected()
         instance = this
 
+        // 初始化全螢幕偵測器
+        initFullscreenDetector()
+
         // 監聽操作流
         serviceScope.launch {
             try {
@@ -116,15 +127,59 @@ class FaceNaviAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // 當視窗內容變更時，更新可點擊元素列表
+        // 當視窗內容變更時，更新可點擊元素列表和全螢幕狀態
         when (event?.eventType) {
-            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED,
+            AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+                // 延遲更新，避免頻繁呼叫
+                handler.removeCallbacks(updateClickableTargetsRunnable)
+                handler.postDelayed(updateClickableTargetsRunnable, 100)
+
+                // 更新全螢幕狀態
+                updateFullscreenState()
+            }
             AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
                 // 延遲更新，避免頻繁呼叫
                 handler.removeCallbacks(updateClickableTargetsRunnable)
                 handler.postDelayed(updateClickableTargetsRunnable, 100)
             }
+        }
+    }
+
+    /**
+     * 初始化全螢幕偵測器
+     */
+    private fun initFullscreenDetector() {
+        try {
+            val entryPoint = EntryPointAccessors.fromApplication(
+                applicationContext,
+                PlaybackEntryPoint::class.java
+            )
+            fullscreenDetector = entryPoint.fullscreenDetector()
+
+            // 設置螢幕尺寸
+            val windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+            val displayMetrics = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.getMetrics(displayMetrics)
+            fullscreenDetector?.updateScreenMetrics(displayMetrics)
+
+            Log.i(TAG, "FullscreenDetector initialized")
+        } catch (e: Exception) {
+            Log.e(TAG, "Error initializing FullscreenDetector: ${e.message}", e)
+        }
+    }
+
+    /**
+     * 更新全螢幕狀態
+     */
+    private fun updateFullscreenState() {
+        try {
+            val windowList = windows?.toList()
+            val foregroundPackage = rootInActiveWindow?.packageName?.toString()
+            fullscreenDetector?.onWindowsChanged(windowList, foregroundPackage)
+        } catch (e: Exception) {
+            Log.w(TAG, "Error updating fullscreen state: ${e.message}")
         }
     }
 
@@ -155,13 +210,18 @@ class FaceNaviAccessibilityService : AccessibilityService() {
      * 2. isCheckable - 可勾選的元素（checkbox, switch）
      * 3. ACTION_CLICK - 支援點擊動作的元素
      * 4. 特定類別名稱 - Button, ImageButton, CheckBox 等
+     * 5. 向上遍歷 - 子元素有內容但不可點擊時，檢查父節點
      */
-    private fun findClickableNodes(node: AccessibilityNodeInfo, targets: MutableList<SnapTarget>) {
+    private fun findClickableNodes(
+        node: AccessibilityNodeInfo,
+        targets: MutableList<SnapTarget>,
+        addedBounds: MutableSet<String> = mutableSetOf() // 避免重複添加相同邊界的目標
+    ) {
         try {
             // 檢查節點是否可見
             if (!node.isVisibleToUser) {
                 // 不可見的節點，直接處理子節點
-                processChildNodes(node, targets)
+                processChildNodes(node, targets, addedBounds)
                 return
             }
 
@@ -174,28 +234,110 @@ class FaceNaviAccessibilityService : AccessibilityService() {
 
                 // 過濾無效的邊界
                 if (rect.width() > 0 && rect.height() > 0) {
-                    val className = node.className?.toString() ?: ""
-                    val contentDesc = node.contentDescription?.toString() ?: ""
+                    val boundsKey = "${rect.left},${rect.top},${rect.right},${rect.bottom}"
 
-                    targets.add(
-                        SnapTarget.fromRect(
-                            rect = rect,
-                            className = className,
-                            contentDescription = contentDesc
+                    // 避免重複添加相同位置的目標
+                    if (!addedBounds.contains(boundsKey)) {
+                        addedBounds.add(boundsKey)
+
+                        val className = node.className?.toString() ?: ""
+                        val contentDesc = node.contentDescription?.toString() ?: ""
+
+                        targets.add(
+                            SnapTarget.fromRect(
+                                rect = rect,
+                                className = className,
+                                contentDescription = contentDesc
+                            )
                         )
-                    )
+                    }
+                }
+            } else {
+                // 節點本身不可互動，但如果有內容（text 或 contentDescription），
+                // 檢查是否有可點擊的父節點
+                val hasContent = !node.text.isNullOrEmpty() || !node.contentDescription.isNullOrEmpty()
+                if (hasContent && node.isEnabled) {
+                    tryAddClickableParent(node, targets, addedBounds)
                 }
             }
 
             // 遞迴處理子節點
-            processChildNodes(node, targets)
+            processChildNodes(node, targets, addedBounds)
         } catch (e: Exception) {
             // 忽略個別節點的錯誤，繼續處理其他節點
         }
     }
 
     /**
+     * 向上遍歷尋找可點擊的父節點
+     *
+     * 用於處理 RecyclerView 項目、CardView 等情況，
+     * 這些情況下子元素（如 TextView）有內容但不可點擊，
+     * 而父容器才是真正可點擊的元素。
+     */
+    private fun tryAddClickableParent(
+        node: AccessibilityNodeInfo,
+        targets: MutableList<SnapTarget>,
+        addedBounds: MutableSet<String>,
+        maxDepth: Int = 5 // 最多向上遍歷 5 層
+    ) {
+        var current: AccessibilityNodeInfo? = node.parent
+        var depth = 0
+
+        while (current != null && depth < maxDepth) {
+            try {
+                // 檢查父節點是否可點擊
+                if (current.isClickable || current.isCheckable) {
+                    val rect = Rect()
+                    current.getBoundsInScreen(rect)
+
+                    if (rect.width() > 0 && rect.height() > 0) {
+                        val boundsKey = "${rect.left},${rect.top},${rect.right},${rect.bottom}"
+
+                        if (!addedBounds.contains(boundsKey)) {
+                            addedBounds.add(boundsKey)
+
+                            val className = current.className?.toString() ?: ""
+                            val contentDesc = current.contentDescription?.toString()
+                                ?: node.contentDescription?.toString()
+                                ?: node.text?.toString()
+                                ?: ""
+
+                            targets.add(
+                                SnapTarget.fromRect(
+                                    rect = rect,
+                                    className = className,
+                                    contentDescription = contentDesc
+                                )
+                            )
+                            Log.d(TAG, "Found clickable parent: $className for child content: $contentDesc")
+                        }
+                    }
+                    break // 找到可點擊的父節點後停止
+                }
+
+                // 繼續向上
+                val parent = current.parent
+                current.recycle()
+                current = parent
+                depth++
+            } catch (e: Exception) {
+                break
+            }
+        }
+
+        // 清理
+        try {
+            current?.recycle()
+        } catch (e: Exception) {
+            // ignore
+        }
+    }
+
+    /**
      * 判斷節點是否可互動（擴展的可點擊判斷）
+     *
+     * 改進版：增加更多偵測方式以捕捉各種 UI 框架的可點擊元素
      */
     private fun isNodeInteractive(node: AccessibilityNodeInfo): Boolean {
         // 1. 標準可點擊屬性
@@ -219,10 +361,22 @@ class FaceNaviAccessibilityService : AccessibilityService() {
         // 4. 檢查特定的類別名稱（常見的可點擊 UI 元件）
         val className = node.className?.toString() ?: ""
         val interactiveClasses = listOf(
+            // 標準 Android View
             "Button", "ImageButton", "CheckBox", "RadioButton",
-            "Switch", "ToggleButton", "CompoundButton",
-            "CardView", "Chip", "FloatingActionButton",
-            "Tab", "NavigationBarItemView", "BottomNavigationItemView"
+            "Switch", "ToggleButton", "CompoundButton", "Spinner",
+            "EditText", "AutoCompleteTextView", "SearchView",
+            // Material 元件
+            "CardView", "Chip", "FloatingActionButton", "ExtendedFloatingActionButton",
+            "MaterialButton", "MaterialCardView", "ShapeableImageView",
+            "Tab", "TabLayout", "NavigationBarItemView", "BottomNavigationItemView",
+            "NavigationRailItemView", "MenuItem",
+            // RecyclerView / ListView 項目
+            "RecyclerView", "ListView", "GridView",
+            // Compose 相關
+            "ComposeView", "AndroidComposeView",
+            // 其他常見
+            "ImageView", "IconButton", "AppCompatImageButton", "AppCompatButton",
+            "MaterialTextView", "AppCompatTextView"
         )
         if (interactiveClasses.any { className.contains(it, ignoreCase = true) }) {
             return true
@@ -236,7 +390,30 @@ class FaceNaviAccessibilityService : AccessibilityService() {
             val desc = node.contentDescription.toString().lowercase()
             if (desc.contains("button") || desc.contains("click") ||
                 desc.contains("tap") || desc.contains("press") ||
-                desc.contains("選擇") || desc.contains("點擊") || desc.contains("按鈕")) {
+                desc.contains("選擇") || desc.contains("點擊") || desc.contains("按鈕") ||
+                desc.contains("toggle") || desc.contains("switch") || desc.contains("開關") ||
+                desc.contains("menu") || desc.contains("選單") || desc.contains("更多")) {
+                return true
+            }
+        }
+
+        // 6. 可聚焦且啟用的元素（通常表示可互動）
+        // 注意：這會增加一些誤判，但能捕捉更多可點擊元素
+        if (node.isFocusable && node.isEnabled && !node.isScrollable) {
+            // 排除純文字的 TextView（通常不可點擊）
+            if (!className.endsWith("TextView") || node.contentDescription != null) {
+                return true
+            }
+        }
+
+        // 7. 檢查是否有 viewIdResourceName（有 ID 的元素更可能是互動元素）
+        val viewId = node.viewIdResourceName
+        if (viewId != null && node.isEnabled) {
+            val idLower = viewId.lowercase()
+            if (idLower.contains("button") || idLower.contains("btn") ||
+                idLower.contains("click") || idLower.contains("action") ||
+                idLower.contains("item") || idLower.contains("card") ||
+                idLower.contains("toggle") || idLower.contains("switch")) {
                 return true
             }
         }
@@ -247,11 +424,15 @@ class FaceNaviAccessibilityService : AccessibilityService() {
     /**
      * 處理子節點
      */
-    private fun processChildNodes(node: AccessibilityNodeInfo, targets: MutableList<SnapTarget>) {
+    private fun processChildNodes(
+        node: AccessibilityNodeInfo,
+        targets: MutableList<SnapTarget>,
+        addedBounds: MutableSet<String> = mutableSetOf()
+    ) {
         for (i in 0 until node.childCount) {
             val child = node.getChild(i)
             if (child != null) {
-                findClickableNodes(child, targets)
+                findClickableNodes(child, targets, addedBounds)
                 child.recycle()
             }
         }
